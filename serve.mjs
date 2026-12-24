@@ -14,4 +14,4 @@ createServer(async(req,res)=>{
     res.writeHead(200,{'Content-Type':types[extname(target)]||'text/plain','Cache-Control':'no-store','Access-Control-Allow-Origin':'*'});
     res.end(content);
   } catch {res.writeHead(404); res.end('Missing resource')}
-}).listen(port,'127.0.0.1',()=>console.log('Twofold http://127.0.0.1:'+port+'/'));
+}).listen(port,'127.0.0.1',()=>console.log('Night Relay http://127.0.0.1:'+port+'/'));

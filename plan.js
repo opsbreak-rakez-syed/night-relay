@@ -101,7 +101,7 @@ function propose(offers,limit=20){
     }
     if(latest<0)continue
     if(n.start<=latest)suffix.push(n)
-    if(n.o.declined||n.start!==n.o.start||!n.start)continue
+    if(n.start!==n.o.start||!n.start)continue
     let best=null
     for(const r of prefix){
       if(r.end>=n.end||r.o===n.o)continue
@@ -110,7 +110,7 @@ function propose(offers,limit=20){
       const earlier=Math.min(r.end-need,latest)
       // The club protocol permits at most 90 minutes of flexibility.
       // Actual willingness within this bound is decided by the club.
-      if(earlier>=n.start||earlier<0||n.start-earlier>90||earlier<=(best?.earlier??-1))continue
+      if(earlier>=n.start||earlier<(n.o.earliest??0)||n.start-earlier>90||earlier<=(best?.earlier??-1))continue
       best={r,n,need,shared:overlap(r,n),earlier}
     }
     if(best)options.push(best)

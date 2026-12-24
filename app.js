@@ -151,8 +151,12 @@ async function read(url,query,base){
     if(base&&(x.name!==base.name||x.lat!==base.lat||x.lon!==base.lon||x.version<base.version))throw Error('Club or revision mismatch.')
     const instruction=query.action==='offer'?'Read posted hours':'Test '+clock(query.start)+' UTC'
     log.push(x.name+' v'+x.version+' · '+instruction+' → '+response.answer+' · '+(response.flex??policy?.flex??0)+' min permitted advance · '+span(x.start,x.end)+' UTC · '+label)
-    if(response.answer==='DECLINE')throw Error('Club policy declined the earlier start.')
-    return {...x,url,filePolicy:policy,omit:base?.omit||false,declined:base?.version===x.version&&base?.declined,source:query.action==='propose'?'Proposal':policy?'File':'Club'}
+    if(response.answer==='DECLINE'){
+      const flex=response.flex??policy?.flex??0
+      const earliest=Math.max(0,x.start-flex)
+      throw Object.assign(Error(x.name+' declined. Its earliest permitted start is '+clock(earliest)+' UTC ('+flex+' min earlier).'),{earliest})
+    }
+    return {...x,url,filePolicy:policy,omit:base?.omit||false,earliest:base?.version===x.version?base.earliest:undefined,source:query.action==='propose'?'Proposal':policy?'File':'Club'}
   }catch(e){
     if(!e.message.includes('declined'))log.push('No verified result · '+label)
     throw e
@@ -175,8 +179,21 @@ async function request(o,start){
       const result=x.name+' permits '+clock(x.start)+' UTC.'+(original?' The original sheet still starts at '+clock(original.start)+'.':'')
       log.push(result);render(result)
     }catch(e){
-      if(e.message.includes('declined'))o.declined=true;else o.offline=true
-      log.push(e.message);render(e.message)
+      let note=e.message
+      if(Number.isInteger(e.earliest)){
+        o.earliest=e.earliest
+        const limit=Number($('limit').value)
+        for(const opt of [...$('limit').options].reverse()){
+          const smaller=Number(opt.value)
+          if(smaller>=limit)continue
+          const alternative=propose(offers,smaller)
+          if(alternative?.n.o===o){
+            note+=' If the exercise allows it, try '+smaller+' min under Planning rules and ask again.'
+            break
+          }
+        }
+      }else o.offline=true
+      log.push(note);render(note)
     }
   })
 }
@@ -232,6 +249,18 @@ async function init(){
   $('minute').oninput=draw
   $('limit').onchange=()=>render('Overlap rule changed for this replay.')
   $('check').onclick=refresh;$('add').onclick=add;$('reset').onclick=reset
+  $('drill').onclick=()=>window.print()
+  window.addEventListener('beforeprint',()=>{
+    $('floor').textContent='Coordinator minimum · '+$('limit').value+' minutes'
+    $('sheet').replaceChildren()
+    for(const o of offers){
+      const row=$('sheet').insertRow()
+      const ranges=plan.runs.filter(r=>r.o===o).map(r=>span(r.start,r.end))
+      for(const value of [o.name,ranges.join(', ')||'—',o.overlap+' min',(o.source||'Sheet')+' v'+o.version])row.insertCell().textContent=value
+    }
+    $('verdict').textContent=plan.covered+' / 840 minutes covered · '+(plan.chain?'Handoffs pass':'Incomplete relay')
+    $('printed').textContent=$('problem').textContent
+  })
   $('trace').onclick=()=>{$('events').replaceChildren(...log.slice(-30).reverse().map(t=>{const li=document.createElement('li');li.textContent=t;return li}));$('history').showModal()}
   reset()
   const {initGuide}=await import('./guide.js'); await initGuide({getOffers:()=>offers,getLimit:()=>Number($('limit').value),solve,propose,sky,clock,duration})

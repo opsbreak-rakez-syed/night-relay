@@ -38,6 +38,13 @@ function readRelay({ omit, compare, overlap }) {
       lines.push(r.o.name + ' → ' + n.o.name + ' needs ' + need + ' minutes together. They share ' +
         shared + ' minutes' + time + '.');
     }
+    if(!fix){
+      for(const o of sites.filter(o=>o.earliest!=null&&!o.omit&&!o.withdrawn)){
+        lines.push(o.name+' permits starts from '+clock(o.earliest)+' UTC.')
+        const possible=[45,30,25,20,15,5].find(n=>n<limit&&propose(sites,n)?.n.o===o)
+        if(possible)lines.push('If allowed, change the minimum to '+possible+' min and ask again.')
+      }
+    }
     lines.push(fix ? 'Use the planner to ask whether ' + fix.n.o.name + ' can start at ' + clock(fix.earlier) +
       ' UTC, ' + (fix.n.o.start - fix.earlier) + ' minutes earlier. The club can decline.' :
       'Try another V-band offer that bridges the handoff.');
@@ -76,6 +83,14 @@ function checkSky({ utc }) {
   return { explanation: clock(m) + ' UTC · The Sun must be at or below −18° and the star at or above each club’s minimum at both ends of a minute. Offers and filters still apply.\n' + lines.join('\n') };
 }
 
+function record(action, kind) {
+  return args => {
+    const data = action(args);
+    replay.onResult?.(kind, data);
+    return data;
+  };
+}
+
 export function registerActions(registry) {
   registry.register({
     name: 'read_relay', effect: 'read',
@@ -85,7 +100,7 @@ export function registerActions(registry) {
       overlap: { type: 'integer', minimum: 0, maximum: 120, description: 'Hypothetical overlap floor in minutes.' },
       compare: { type: 'boolean', description: 'Compare all six planner overlap settings.' }
     } },
-    execute: readRelay
+    execute: record(readRelay, 'replay')
   });
   registry.register({
     name: 'check_sky', effect: 'read',
@@ -93,6 +108,6 @@ export function registerActions(registry) {
     inputSchema: { type: 'object', additionalProperties: false, properties: {
       utc: { type: 'string', maxLength: 5, description: 'Optional 24-hour HH:MM UTC timestamp.' }
     } },
-    execute: checkSky
+    execute: record(checkSky, 'sky')
   });
 }

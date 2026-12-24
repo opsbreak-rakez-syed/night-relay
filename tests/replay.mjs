@@ -39,6 +39,20 @@ try{
  await click('#reset');await go('#check');
  assert.equal(requests.length,10);assert.match(await text('#source'),/Club/);
  await click('#action');await click('#allow');await p.waitForFunction(()=>document.getElementById('consent').onclose===null);await p.waitForSelector('body:has(#consent:not([open])) main:not([inert])');assert.match(await text('#head'),/Handoffs work/);
+ // A declined start cannot rule out later times the club actually permits.
+ await click('#reset');await click('details:has(#limit) > summary')
+ await p.selectOption('#limit','30')
+ assert.match(await text('#action'),/25 min/)
+ await go('#action')
+ assert.match(await text('#msg'),/declined.*03:55.*try 25 min/i)
+ assert.match(await text('#action'),/Import/)
+ await p.selectOption('#limit','25')
+ assert.match(await text('#action'),/20 min/)
+ await p.selectOption('#limit','20')
+ await go('#check')
+ assert.match(await text('#action'),/15 min/)
+ await go('#action');assert.match(await text('#head'),/Handoffs work/)
+ await click('details:has(#limit) > summary')
  await click('#reset');await click('[aria-label="Withdraw Halifax"]');await click('#add');
  const policy={offer:{name:'Laurentides',lat:46,lon:-72,start:350,end:632,minAlt:30,overlap:27,filter:'V',version:1,withdrawn:false,event:'HD80606b-20211207'},flex:0};
  const attach=async o=>p.setInputFiles('#file',{name:'local.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(o))});

@@ -42,6 +42,12 @@ main{padding:32px 0 60px}
 code,pre{font-size:13px;color:#b5dafa;overflow-wrap:anywhere;white-space:pre-wrap}
 #feedback{color:var(--green)}
 #feedback:empty,#error:empty{display:none}
+.trial{border-block:1px solid var(--line);padding:14px 0;margin-top:14px}
+#test-slot{color:var(--green)}
+#test-slot:disabled{cursor:default}
+#trial-result{font-weight:600;color:var(--green);font-variant-numeric:tabular-nums}
+#trial-result.bad{color:var(--a)}
+#trial-result:empty{display:none}
 @media(max-width:1000px){
  .workspace section{padding:18px}
  .workspace{gap:14px}

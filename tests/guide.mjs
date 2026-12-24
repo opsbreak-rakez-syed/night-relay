@@ -62,6 +62,10 @@ try {
   assert.ok(!requests[0].postData().includes(secret));
   assert.equal(requests[0].postDataJSON().stream, true);
   assert.ok(!await p.evaluate(s => JSON.stringify([localStorage, sessionStorage, document.body.innerText]).includes(s), secret));
+  assert.match(await p.innerText('#guide-status'), /Unverified/);
+  assert.match(await ask('Give bestSite and bestMinutes'), /Prague covers the most time \(380 minutes\)/);
+  assert.match(await ask('What if we lose Halifax?'), /220 minutes uncovered/);
+  assert.match(await p.innerText('#guide-status'), /Local fallback/);
   await p.reload();
   await p.waitForSelector('#guide-form');
   assert.match(await p.innerText('#guide-mode'), /Local rules/i);

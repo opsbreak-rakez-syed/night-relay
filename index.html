@@ -32,6 +32,7 @@
 <div id=rows></div><p id=source></p>
 <div class=legend><span>Eligible minutes</span><span>Excluded</span><span id=issue>Short overlap</span></div>
 </section>
+<button id="drill">Print club exercise &amp; answer key ↓</button>
 <section id="guide"></section>
 <details><summary>Planning rules &amp; club controls</summary>
 <p>This replay uses an illustrative 20-minute overlap to compare simultaneous readings. Choose a minimum overlap for every handoff <select id=limit><option>5</option><option>15</option><option selected>20</option><option>25</option><option>30</option><option>45</option></select> minutes. The stricter club requirement always wins. Only V-band offers count.</p>
@@ -46,6 +47,38 @@
 <p>The globe rotates around the approximate midnight meridian. Drag its time slider to inspect altitude values under Planning rules. Astronomy Engine calculates the target and Sun at both ends of each minute. The Sun must be at least 18° below the horizon and the star must clear the site's altitude limit. Each leg extends the previous one and overlaps it by the required minutes. This only checks scheduling. Weather, calibration, data quality and instrument equivalence remain unknown.</p>
 </details>
 <footer><a href="https://github.com/opsbreak-rakez-syed/night-relay" rel="noreferrer">Source &amp; tests ↗</a><a href="agent-manifest.json">Agent manifest</a><a href="./club.html">Club publisher</a></footer></main>
+<section id="paper">
+<article>
+<div class="strap">Night Relay &nbsp; / &nbsp; Observer sheet &nbsp; + &nbsp; 01</div>
+<h2>Can we cover the transit?</h2>
+<p>HD 80606 b &nbsp; / &nbsp; 7–8 December 2021 &nbsp; / &nbsp; 22:00–12:00 UTC</p>
+<p>Assign one person to each club and one to coordinate. You have ten minutes to cover the entire 840-minute window. Adjacent observers need time together to compare readings. Use the strictest minimum set by either club or the coordinator.</p>
+<h3 id="floor"></h3>
+<table><thead><tr><th>Club</th><th>Eligible times • UTC</th><th>Minimum</th><th>Source</th></tr></thead><tbody id="sheet"></tbody></table>
+<p>Times after midnight fall on 8 December. Only active V-band offers in darkness with the star high enough count. A dash means no usable minutes.</p>
+<h3>01 &nbsp; Count the minutes</h3>
+<p>How much of the window is covered at least once? Mark any gaps.</p><div class="writing"></div>
+<h3>02 &nbsp; Test the handoffs</h3>
+<p>Choose a sequence and calculate each shared interval. Where does it fall short?</p><div class="writing"></div>
+<h3>03 &nbsp; Ask for one change</h3>
+<p>Write the exact start you would request, or list the times a new site needs to cover.</p><div class="writing"></div>
+</article>
+<article>
+<div class="strap">Night Relay &nbsp; / &nbsp; Coordinator key &nbsp; + &nbsp; 02</div>
+<h2>Run the handoff drill</h2>
+<p>Keep this sheet with the coordinator. Give observers page one. The answer below uses the plan as it appears when you print.</p>
+<section class="solution"><h3 id="verdict"></h3><p id="printed"></p></section>
+<h3>Try the original scenario</h3>
+<p>Select Reset replay. Prague covers 380 minutes, the longest single slot. All three clubs together cover 840 minutes, yet Prague and Halifax share only 04:15–04:20. Five minutes falls short of the twenty required.</p>
+<p>Ask Halifax to begin at 04:00. Review the address before allowing a load. The example policy accepts up to twenty minutes earlier. Confirm that the handoffs now last twenty and thirty-five minutes.</p>
+<h3>One minute changes the outcome</h3>
+<p>Withdraw Halifax. The gap runs from 04:20 to 08:00. Assign a new club the same sky limits and coordinates as the default club publisher. Set a thirty-minute minimum and finish at 08:32.</p>
+<p>Compare starts at 03:51 and 03:50. Both cover the entire gap. Only the second gives Prague thirty minutes of shared time. The handoff to Boise lasts thirty-two minutes.</p>
+<h3>Discuss before observing</h3>
+<p>What would weather or incompatible equipment change? Who confirms timing and calibration? What information should a club keep private?</p>
+<div class="credit">Fictional offers • Training only • Based on AAVSO Alert 755<br>opsbreak-rakez-syed.github.io/night-relay/</div>
+</article>
+</section>
 <dialog id="history"><form method="dialog"><h2>Agent activity</h2><p>Club policies run here in your browser. The files and versions below belong to this replay.</p><ol id="events"></ol><button>Close</button></form></dialog>
 <dialog id="consent" aria-labelledby=purpose>
 <form method=dialog>

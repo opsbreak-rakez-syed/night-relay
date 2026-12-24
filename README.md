@@ -14,6 +14,12 @@ Night Relay is an open-source browser rehearsal for coordinators and astronomy c
 4. Drag the time slider and ask the guide “Explain the sky at 04:15 UTC”. Ask “What if we lose Boise?” to explore a loss without changing the plan.
 5. Export a tentative calendar from a connected plan. Calendar dates are in December 2021. Each event is marked as a simulation. A calendar represents the displayed versions, including any original sheet values. Check offers again to replace proposals with published hours.
 
+## Lead a club meeting
+
+Select **Print club exercise & answer key** below the observation windows. Give the observer sheet to the group and keep the answers with the coordinator. Print after each change for a different exercise.
+
+In the publisher, set a 30-minute minimum and compare 03:51 with 03:50 using **Can I replace Halifax?**. The kit calls the public `test_replacement` action through the bridge with six numbers. Both cover the window. The earlier start secures one extra minute of shared time. The test uses the original replay without Halifax and leaves other tabs untouched.
+
 ## Why this campaign?
 
 [AAVSO Alert 755](https://archive.aavso.org/aavso-alert-notice-755/) describes an almost 12-hour transit of HD 80606 b and requests monitoring beyond ingress or egress. [Pearson and colleagues](https://arxiv.org/abs/2208.14520) combine observations from multiple sites. [NASA JPL](https://www.jpl.nasa.gov/news/nasa-wants-you-to-help-study-planets-around-other-stars/) explains why telescopes in different places can cover the same long event.
@@ -30,7 +36,7 @@ Extract the files together on a static HTTPS host allowing public cross-origin G
 
 ## Agent interfaces
 
-- The coordinator [network](night_relay.network.json) uses a guide, a sky reader and read-only [site actions](site-actions.js). The default is a deterministic tool selector. Model settings allow a compatible streaming router and visitor key for chat. Only connect a trusted endpoint. The connected model receives the question and relevant tool results. The browser keeps the key in memory.
+- The coordinator [network](night_relay.network.json) uses a guide, a sky reader and read-only [site actions](site-actions.js). The default is a deterministic tool selector. Model settings allow a compatible streaming router and visitor key for chat. Only connect a trusted endpoint. The connected model receives the question and relevant tool results. The browser keeps the key in memory. For a successful read the guide displays the calculator result directly. If the provider skips a calculation on a recognized question, local rules try to answer it. Other text from a model is labeled unverified.
 - The planner uses a separate deterministic session for club requests. Its [club loader](network.js) binds the named link for one approved operation. It loads the manifest and observer graph with credentials omitted and redirects disabled. It permits one tool-free observer, validates the policy and runs the graph in the caller's browser. It never sends a model key, proposed time or chat history to a club. The observer's public flexibility rule determines whether an earlier start qualifies. Activity records show the resulting decisions. All four sample networks are published by this project.
 - A caller from another site can use the [public action bridge](bridge/actions.js) to read a fresh sample or offer a replacement for Halifax. It has no access to the coordinator's open session. For example, call `read_relay` with `{"omit":"Halifax"}`, then `test_replacement` with `{"latitude":46,"longitude":-72,"startMinute":350,"endMinute":632,"minAltitude":30,"clubOverlap":27}`. Use public example coordinates only. Each unit of time is one minute after 22:00 UTC.
 

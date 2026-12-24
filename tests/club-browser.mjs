@@ -13,6 +13,8 @@ try{
  const page=await browser.newPage({permissions:['clipboard-read','clipboard-write']})
  page.setDefaultTimeout(4000)
  const errors=[]
+ const checks=[]
+ page.on('request',r=>checks.push({url:new URL(r.url()),method:r.method()}))
  page.on('pageerror',e=>errors.push(e.message))
  page.on('console',m=>{if(m.type()==='error')console.log(m.text())})
  await page.goto(new URL('club.html',site||'http://127.0.0.1:9437/').href)
@@ -25,8 +27,47 @@ try{
  }
  await page.setViewportSize({width:1200,height:930})
  if(process.env.CAPTURE)await page.screenshot({path:process.env.CAPTURE+'/club.png',fullPage:true})
+ const trial=field('trial-result')
+ const testSlot=field('test-slot')
+ await page.evaluate(()=>{
+   const original=MessagePort.prototype.postMessage
+   window.trialCalls=[]
+   MessagePort.prototype.postMessage=function(value,...rest){
+     if(value?.type==='execute')window.trialCalls.push(value)
+     return original.call(this,value,...rest)
+   }
+ })
+ await field('start').fill('03:54')
+ assert(!checks.some(r=>r.url.pathname.endsWith('/action-bridge.html')))
+ const runTrial=async expected=>{
+   await testSlot.click()
+   await page.waitForFunction(()=>!document.getElementById('test-slot').disabled)
+   assert.match(await trial.textContent(),expected)
+   assert.equal(await page.locator('iframe').count(),0)
+ }
+ await runTrial(/840 of 840.*Handoff failed.*27 minutes/)
+ const calls=await page.evaluate(()=>window.trialCalls)
+ assert.equal(calls.length,1)
+ assert.equal(calls[0].name,'test_replacement')
+ assert.deepEqual(calls[0].slyData,{})
+ assert.deepEqual(calls[0].args,{latitude:46,longitude:-72,startMinute:354,endMinute:632,minAltitude:30,clubOverlap:27})
+ await field('start').fill('03:53')
+ assert.equal(await trial.textContent(),'')
+ await runTrial(/840 of 840.*relay connects/)
+ await field('start').fill('05:00')
+ await runTrial(/Gap at 04:20–05:00 UTC/)
+ await field('start').fill('03:50')
+ await field('filter').selectOption('R')
+ assert(await testSlot.isDisabled())
+ await field('filter').selectOption('V')
+ await field('withdrawn').check()
+ assert(await testSlot.isDisabled())
+ await field('withdrawn').uncheck()
+ assert(checks.some(r=>r.url.pathname.endsWith('/action-bridge.html')))
+ assert(checks.every(r=>r.method==='GET'&&r.url.origin===new URL(page.url()).origin&&!r.url.search))
  await field('flex').fill('91')
  assert(await field('zip').isDisabled())
+ assert(await testSlot.isDisabled())
  await field('flex').fill('20')
  await field('name').fill('Mont Soleil')
  await field('start').fill('23:55')

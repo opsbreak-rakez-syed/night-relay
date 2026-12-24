@@ -114,7 +114,43 @@ function draw(o,runs) {
   if(w>290){g.textAlign='center';g.fillText('05:00 UTC',w/2,135)}
 }
 
-let current, timer
+let current, timer, trial
+const testSlot = el('test-slot')
+function reportTrial(text, failed=false) {
+  el('trial-result').classList.toggle('bad',failed)
+  el('trial-result').textContent=text
+}
+testSlot.onclick=async()=>{
+  const policy=current
+  const o=policy?.offer
+  if(!o||o.withdrawn||o.filter!=='V'||trial)return
+  testSlot.disabled=true
+  reportTrial('Testing the handoffs…')
+  let client
+  try {
+    const {ActionBridgeClient}=await import('./runtime/action-transport.js')
+    if(current!==policy)return
+    // Keep this optional trial on the publisher's own origin. Arguments travel
+    // over the in-browser channel only, never in a URL or an HTTP request.
+    const bridge=new URL('./bridge/action-bridge.html',location.href)
+    trial=client=new ActionBridgeClient(bridge.href,'Night Relay')
+    await client.connect()
+    const args={latitude:o.lat,longitude:o.lon,startMinute:o.start,endMinute:o.end,
+      minAltitude:o.minAlt,clubOverlap:o.overlap}
+    const result=await client.request('execute',{name:'test_replacement',args,requestId:crypto.randomUUID(),slyData:{}})
+    if(current!==policy)return
+    const {coveredMinutes,requiredMinutes,minutesMissing,gapsUTC,connected,minimumOverlapMinutes}=result
+    const coverage=coveredMinutes+' of '+requiredMinutes+' minutes covered. '
+    const reason=minutesMissing ? 'Gap at '+gapsUTC.map(g=>g.join('–')).join(', ')+' UTC.' :
+      'Handoff failed. Each pair needs at least '+Math.max(o.overlap,minimumOverlapMinutes)+' minutes together.'
+    reportTrial(coverage+(connected?'The relay connects.':reason),!connected)
+  } catch {
+    if(current===policy)reportTrial('Replay unavailable. Try again or save your policy to test it in Night Relay.',true)
+  } finally {
+    client?.dispose()
+    if(current===policy){trial=null;testSlot.disabled=false}
+  }
+}
 function preview() {
   const {offer:o,flex} = current
   const runs = windows(o)
@@ -132,9 +168,13 @@ function preview() {
 }
 function update() {
   clearTimeout(timer)
+  trial?.dispose()
+  trial=null
   for(const id of ['feedback','error','note','rule','json','revision']) el(id).textContent=''
   current = null
   try { current=read() } catch(e) { el('error').textContent=e.message }
+  testSlot.disabled=!current||current.offer.withdrawn||current.offer.filter!=='V'
+  reportTrial(current&&testSlot.disabled?'Only active V-band offers can replace Halifax.':'',true)
   for(const button of buttons) button.disabled=!current
   el('site').textContent=current?.offer.name || 'Check your policy'
   el('plot').getContext('2d').clearRect(0,0,el('plot').width,300)

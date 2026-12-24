@@ -52,9 +52,9 @@ test('Choose the smallest complete change and move on from a declined request',(
   const x=propose([...sheet,smaller])
   assert.equal(x.n.o,smaller)
   assert.equal(x.earlier,360)
-  assert.equal(propose([...sheet,{...smaller,declined:true}]).n.o,h)
-  assert.equal(propose([p,{...h,declined:true},b,decoy]),null)
-  assert.ok(solve([p,{...h,declined:true,start:360},b]).chain)
+  assert.equal(propose([...sheet,{...smaller,earliest:smaller.start}]).n.o,h)
+  assert.equal(propose([p,{...h,earliest:h.start},b,decoy]),null)
+  assert.ok(solve([p,{...h,earliest:355,start:360},b]).chain)
 })
 
 test('Reject a one-change repair if its earlier minutes fail the sky test',()=>{
@@ -104,13 +104,20 @@ test('Both clubs and the global overlap rule apply. A gap shares zero minutes.',
   assert.equal(propose(abut,0).earlier,380)
 })
 
+test('A declined 03:50 request still permits both 03:55 and 04:00',()=>{
+  const revised=[p,{...h,earliest:355},b]
+  assert.equal(propose(revised,30),null)
+  assert.equal(propose(revised,25).earlier,355)
+  assert.equal(propose(revised,20).earlier,360)
+})
+
 test('Excessively short outgoing leg may need to start even earlier for its next transfer',()=>{
   const a={...p,end:380}
   const mid={...h,start:375,end:390}
   const next={...q,start:335,overlap:50}
   // A 50-minute direct transfer from a to next would require a start by 330.
   // Advancing next by five would also repair the plan, so decline that change.
-  next.declined=true
+  next.earliest=next.start
   const last={...b,start:575}
   const offers=[a,mid,next,last]
   const ask=propose(offers)
@@ -121,7 +128,7 @@ test('Excessively short outgoing leg may need to start even earlier for its next
 })
 
 test('Untrusted fields and invalid bounds cannot create a plan or unbounded minute loop',()=>{
-  assert.deepEqual(validate({...q,url:'ignore',declined:true}),q)
+  assert.deepEqual(validate({...q,url:'ignore',earliest:355}),q)
   for(const patch of [{start:-1},{start:1.2},{end:Infinity},{end:841},{end:0},{lat:NaN},{lon:-181},{overlap:121},{minAlt:91}]){
     const bad={...h,...patch}
     assert.throws(()=>validate(bad))

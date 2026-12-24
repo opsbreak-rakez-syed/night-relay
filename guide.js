@@ -45,7 +45,7 @@ async function localChat({ messages, tools, signal }) {
     if (named.length !== 1) return reply('Name one club to leave out of the simulation. Choose from ' + data.names.join(', ') + '.');
     return call('website_read_relay', { ...args, omit: named[0] });
   }
-  if (/\b(windows?|hours?|times?|best|longest|single|eligible|schedule|offers?)\b/.test(text)) {
+  if (/\b(windows?|hours?|times?|best(?:site|minutes)?|longest|single|eligible|schedule|offers?)\b/.test(text)) {
     const best = data.bestSite ? data.bestSite + ' covers the most time (' + data.bestMinutes + ' minutes).' : 'No eligible windows.';
     return reply([best, ...data.windowsUTC.map(s => s + ' UTC'), data.explanation].join('\n'));
   }
@@ -78,7 +78,8 @@ class GuideEngine extends Engine {
 
 export async function initGuide(api) {
   const root = document.getElementById('guide');
-  attachReplay({ ...api, getMinute: api.getMinute ?? (() => Number(document.getElementById('minute').value)) });
+  let calculation;
+  attachReplay({ ...api, onResult: (kind, data) => { calculation = {kind, data}; }, getMinute: api.getMinute ?? (() => Number(document.getElementById('minute').value)) });
   root.setAttribute('aria-labelledby', 'guide-heading');
   root.innerHTML = '<div class="guide-line"><h2 id="guide-heading">Ask the guide</h2>' +
     '<small id="guide-mode"></small><button id="guide-settings" aria-controls="guide-dialog">Model settings</button></div>' +
@@ -119,11 +120,6 @@ export async function initGuide(api) {
       status.textContent = plannerOnly;
       return 'decline';
     };
-    engine.trace.addEventListener('event', ({ detail }) => {
-      if (detail.kind !== 'tool' || detail.phase !== 'start' || declined) return;
-      if (detail.tool === 'website_read_relay') status.textContent = 'Checked replay · Read only';
-      if (detail.tool === 'website_check_sky') status.textContent = 'Sky reader · Checked sky · Read only';
-    });
     mode.textContent = endpoint ? new URL(endpoint).host + ' · ' + modelOverride : localMode;
     dialog.close();
     secret.value = '';
@@ -172,6 +168,7 @@ export async function initGuide(api) {
       status.textContent = 'Remove the API key from your question.';
       return;
     }
+    calculation = null;
     busy = true;
     declined = false;
     input.value = '';
@@ -181,8 +178,27 @@ export async function initGuide(api) {
     const controls = root.querySelectorAll('button');
     controls.forEach(el => { el.disabled = true; });
     try {
-      const answer = await engine.run(prompt);
-      if (status.textContent === 'Checking…') status.textContent = '';
+      let answer = await engine.run(prompt);
+      const intent = /\b(sky|star|sun|dark|horizon|altitude|relay|gap|minutes?|coverage|fail|best\w*|lose|without|halifax|prague|boise|compare|overlaps?|fix|handoffs?)\b/i;
+      const fallback = engine.endpoint && !declined && !calculation && intent.test(prompt);
+      if (fallback) {
+        const local = new GuideEngine({originUrl: new URL('./', import.meta.url).href});
+        answer = await local.run(prompt);
+      }
+      if (declined) answer = plannerOnly;
+      else if (calculation) {
+        const {kind, data} = calculation;
+        if (engine.endpoint && !fallback) {
+          // Render the calculator's exact result, never a model's rewritten times.
+          const best = data.bestSite ? 'Longest slot · ' + data.bestSite + ' · ' + data.bestMinutes + ' min.\n' : '';
+          answer = best + data.explanation;
+        }
+        status.textContent = (fallback ? 'Local fallback · ' : '') +
+          (kind === 'sky' ? 'Sky reader · Checked sky' : 'Checked replay') + ' · Read only';
+      } else {
+        status.textContent = engine.endpoint ? 'No calculation · Unverified' : '';
+        if (engine.endpoint) answer = 'Unverified model response · ' + answer;
+      }
       append('p', key ? answer.replaceAll(key, '[redacted]') : answer);
     } catch {
       status.textContent = 'Guide unavailable';

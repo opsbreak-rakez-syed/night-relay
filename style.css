@@ -114,4 +114,24 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #96fd
 @media(max-width:995px){header span{display:none}.mobile{display:block}}
 @media(max-width:605px){header{flex-wrap:wrap;height:auto;padding:14px 0;gap:10px}nav{gap:8px;width:100%;justify-content:space-between}nav a,nav button{font-size:13px}#hero{padding-top:18px}.controls button{flex:auto}#metrics b{font-size:17px}footer{gap:12px}}
 @media(max-width:365px){nav a,nav button{font-size:12px}nav button{padding:7px}}
+#drill{display:block;margin:16px auto}
+#paper{display:none}
+@media print{
+ @page{margin:15mm;size:auto}
+ :root{color-scheme:light}
+ body{background:white;color:#17263a;font:11pt/1.4 DM,sans-serif}
+ body>*:not(#paper){display:none!important}
+ #paper{display:block}
+ #paper article{display:block;margin:0;padding:0;max-width:none;width:100%;break-after:page}
+ #paper article:last-child{break-after:auto}
+ #paper h2{font-size:27pt;line-height:1.2;margin:12pt 0;letter-spacing:-1pt}
+ #paper h3{font-size:13pt;color:#155e60;letter-spacing:0;margin:13pt 0 3pt}
+ #paper p{font-size:11pt;line-height:1.4;color:#17263a;margin:5pt 0 8pt}
+ #paper table{width:100%;border-collapse:collapse;font-size:10pt}
+ #paper td,#paper th{padding:4pt 0;text-align:left;border-bottom:1px solid #bdced2}
+ #paper tr{break-inside:avoid}
+ #paper .strap,#paper .credit{font-weight:650;letter-spacing:1pt;font-size:10pt;color:#155e60;border-bottom:2pt solid;padding:8pt 0}
+ #paper .solution{border:1pt solid #155e60;padding:0 12pt 5pt;margin:14pt auto}
+ #paper .writing{height:25pt;border-bottom:1pt solid #9eb5ba}
+}
 
