@@ -1,0 +1,40 @@
+{
+  "brand": "Night Relay",
+  "networks": [{
+    "name": "night_relay",
+    "front_man": "relay_guide",
+    "hocon": "./night_relay.network.json",
+    "description": "Check simulated observing offers for the HD 80606 b transit. Test handoffs, club losses and sky limits without changing the plan.",
+    "tags": ["astronomy", "scheduling", "education"],
+    "sample_queries": [
+      "Why does 100% fail?",
+      "What if we lose Halifax?",
+      "Compare overlaps",
+      "Explain the sky at 04:15 UTC",
+      "What’s the next fix?"
+    ]
+  }],
+  "llm_router": {
+    "base_url": "https://api.openai.com/v1",
+    "byok_router": "https://api.openai.com/v1",
+    "mock": false
+  },
+  "allowed_peers": ["https://raw.githubusercontent.com"],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "The guide declines club requests. Use the planner to review a club address and approve a read once."
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "direct_byok": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": ["read_relay", "check_sky"]
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "brand": "Boise",
+  "networks": [
+    {
+      "name": "club",
+      "front_man": "observer",
+      "hocon": "./club.network.json",
+      "description": "Report an observing offer or decide an earlier start for the HD 80606 b replay.",
+      "tags": [
+        "astronomy",
+        "night-relay"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.openai.com/v1",
+    "byok_router": "https://api.openai.com/v1",
+    "mock": false
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": []
+  },
+  "deployment": {
+    "mode": "static",
+    "direct_byok": true
+  }
+}

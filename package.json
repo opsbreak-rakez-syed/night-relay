@@ -1,0 +1,15 @@
+{
+  "name": "night-relay",
+  "version": "1.0.0",
+  "description": "Run distributed observing policies for the HD 80606 b replay.",
+  "private": true,
+  "license": "Apache-2.0",
+  "scripts": {
+    "start": "node serve.mjs",
+    "test": "node --test tests/plan.test.cjs tests/club.mjs",
+    "browser": "node tests/replay.mjs && node tests/club-browser.mjs && node tests/portable.mjs && node tests/guide.mjs && node tests/inbound.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.66.1"
+  }
+}

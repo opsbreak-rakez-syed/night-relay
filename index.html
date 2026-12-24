@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang=en>
+<meta charset=utf-8><meta name="referrer" content="no-referrer">
+<meta name="description" content="Can three astronomy clubs cover one long exoplanet transit? Run their public observing rules in your browser and repair a broken handoff.">
+<link rel="agent-manifest" href="agent-manifest.json">
+<meta name=viewport content="width=device-width,initial-scale=1">
+<title>Night Relay · HD 80606 b</title>
+<link rel=icon href="data:,">
+<link rel=stylesheet href="./style.css"><link rel="stylesheet" href="./guide.css">
+<header><strong><svg width=36 height=36 viewBox="0 0 36 36" fill=none stroke=currentColor stroke-width=1.8><circle cx=18 cy=18 r=11 /><ellipse cx=18 cy=18 rx=18 ry=5 transform="rotate(-36 18 18)"/><circle fill=currentColor cx=29 cy=6 r=2 /></svg> Night Relay</strong>
+<span>HD 80606 b &nbsp; / &nbsp; 7–8 Dec 2021 replay</span>
+<nav><a href="./club.html">Publish a club</a><button id="ask-guide">Ask the guide</button><button id=reset>Reset replay</button></nav></header>
+<main>
+<section id=hero>
+<article>
+<small class=tag>14-hour transit watch &nbsp; · &nbsp; Simulated offers</small>
+<small class=mobile>HD 80606 b · 7–8 Dec 2021 replay</small><h1 id=head></h1>
+<p id=problem></p>
+<div class=controls><button id=action class=primary></button><button id=check>Check offers</button></div>
+<p id=msg role=status></p><button id="trace" hidden>See agent activity ↗</button>
+</article>
+<figure>
+<canvas id=globe width=880 height=620 aria-label="Globe centered on the night side of Earth"></canvas>
+<label for=minute id=time></label>
+<input type=range min=0 max=840 value=375 id=minute aria-label="Rotate Earth by UTC minute">
+</figure>
+</section>
+<section id=panel>
+<div id=metrics></div>
+<div class=title><b>Observation windows <em>UTC</em></b><button id=add>＋ Import club</button></div>
+<div class=row><small>Site / policy</small><div class=track id=ticks></div><small>Scenario</small></div>
+<div id=rows></div><p id=source></p>
+<div class=legend><span>Eligible minutes</span><span>Excluded</span><span id=issue>Short overlap</span></div>
+</section>
+<section id="guide"></section>
+<details><summary>Planning rules &amp; club controls</summary>
+<p>This replay uses an illustrative 20-minute overlap to compare simultaneous readings. Choose a minimum overlap for every handoff <select id=limit><option>5</option><option>15</option><option selected>20</option><option>25</option><option>30</option><option>45</option></select> minutes. The stricter club requirement always wins. Only V-band offers count.</p>
+<p>Withdraw and Restore model a change locally. The links below show public club policies. Check offers replaces counteroffers with the latest published hours. The calendar uses the displayed versions, including any that still come from the original sheet. This is a planning exercise. No reservations are made.</p>
+<div id=clubLinks></div><h3 id=skytime></h3><div id=skydata></div>
+<div id=audit></div>
+</details>
+<details><summary>How this replay works</summary><p>The goal is to follow the star as Earth turns. Each club contributes a time slot. A handoff needs time when both clubs can observe the star together. This lets the teams compare their measurements.</p>
+<p>Night Relay publishes all four example club networks. The browser downloads a public manifest and a tool-free observer graph after permission. A local rule uses the published start allowance to accept or decline an adjustment. The club receives no proposed times. Clubs can <a href="./club.html">publish their own network</a> without editing the coordinator. Local policy files also work offline once the planner has loaded.</p>
+<p><a href="https://archive.aavso.org/aavso-alert-notice-755/">AAVSO Alert 755</a> gives the star’s position and asks for observations outside the transit. <a href="https://arxiv.org/abs/2208.14520">Pearson et al.</a> report a global campaign on 7–8 December 2021. <a href="https://www.jpl.nasa.gov/news/nasa-wants-you-to-help-study-planets-around-other-stars/">NASA JPL</a> explains why a long transit needed multiple observers.</p>
+<p>Our rounded 22:00–12:00 UTC window includes time around the roughly 12-hour transit. The exact window, all club policies and offers are fictional. No telescope is booked. The original sheet is a fixed snapshot. Check offers to read current local revisions.</p>
+<p>The globe rotates around the approximate midnight meridian. Drag its time slider to inspect altitude values under Planning rules. Astronomy Engine calculates the target and Sun at both ends of each minute. The Sun must be at least 18° below the horizon and the star must clear the site's altitude limit. Each leg extends the previous one and overlaps it by the required minutes. This only checks scheduling. Weather, calibration, data quality and instrument equivalence remain unknown.</p>
+</details>
+<footer><a href="https://github.com/opsbreak-rakez-syed/night-relay" rel="noreferrer">Source &amp; tests ↗</a><a href="agent-manifest.json">Agent manifest</a><a href="./club.html">Club publisher</a></footer></main>
+<dialog id="history"><form method="dialog"><h2>Agent activity</h2><p>Club policies run here in your browser. The files and versions below belong to this replay.</p><ol id="events"></ol><button>Close</button></form></dialog>
+<dialog id="consent" aria-labelledby=purpose>
+<form method=dialog>
+<h2 id=purpose></h2>
+<p id=context></p>
+<div id=address><label>Network URL<input type=url id=url></label><p>Or choose a policy from the <a href="./club.html" target="_blank" rel="noopener">club publisher</a>. Files stay on this device.</p><input aria-label="Local policy" id="file" type=file accept=".json,application/json"></div>
+<div id=destinations></div>
+<p>Requests omit credentials. Permission applies once.</p>
+<div class=controls><button value=cancel formnovalidate>Cancel</button><button value=ok id=allow class=primary>Allow once</button></div>
+</form>
+</dialog>
+<script src=./astro.js></script><script src=./array.js></script><script src=./geo.js></script><script src=./topo.js></script>
+<script src=./plan.js></script><script type=module src=./app.js></script>
+</html>

@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "networks": {
+    "night_relay": {
+      "club": "https://raw.githubusercontent.com/opsbreak-rakez-syed/night-relay/main/clubs/halifax/club"
+    }
+  }
+}
