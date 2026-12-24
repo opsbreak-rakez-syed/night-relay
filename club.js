@@ -45,20 +45,39 @@ import {compile, checkPolicy} from './publisher.mjs'
 
 const el = id => document.getElementById(id)
 const fields = ['lat','lon','version','minAlt','overlap']
-const day = minute => minute < 120 ? '7 Dec' : '8 Dec'
+const day = minute => future ? '14 Feb' : minute < 120 ? '7 Dec' : '8 Dec'
+const startUTC = date(0).getUTCHours()*60
 const stamp = minute => day(minute)+' '+clock(minute)
 const policyText = policy => JSON.stringify(policy,null,2)+'\n'
 const buttons = document.querySelectorAll('.buttons button')
+if (future) {
+  document.title='14 Feb 2027 · Club publisher · Night Relay'
+  el('event-label').textContent='Club publisher'
+  el('return').textContent='← Back to plan'
+  el('return').href='./?event=2027'
+  document.querySelector('.plan-link').href=el('return').href
+  el('event-tag').textContent='HD 80606 b  /  14 Feb 2027'
+  el('switch').href='./club.html'
+  el('switch').textContent='2021 replay →'
+  el('instructions').textContent='Osaka is an example. Enter your club’s approximate location and available hours for the predicted transit. The offer stays in this browser until you share it.'
+  el('time-range').textContent='14 Feb 2027 · 08:00 to 22:00 UTC'
+  for (const [id,value] of Object.entries({name:'Osaka',lat:35,lon:135,start:clock(350),end:clock(632)}))
+    el(id).value=value
+  el('export-title').textContent='Share with a coordinator'
+  el('share-info').innerHTML='Save your offer as JSON and send the file to your coordinator. They can import it in the <a href="./?event=2027" target="_blank" rel="noopener">14 Feb plan ↗</a>. Anyone with the file can see these coordinates and hours.'
+  el('test-slot').textContent='Can I replace Tokyo?'
+  el('trial-info').textContent='Test your hours between the example Alaska and Ladakh offers. This check uses the original plan and leaves your coordinator’s plan untouched.'
+}
 function minute(id) {
   const value = el(id).value.trim()
   const [h,m] = value.split(':').map(Number)
-  const n = /^([0-9]|[01][0-9]|2[0-3]):[0-5][0-9]$/.test(value) ? (h*60+m+120)%1440 : NaN
+  const n = /^([0-9]|[01][0-9]|2[0-3]):[0-5][0-9]$/.test(value) ? (h*60+m+1440-startUTC)%1440 : NaN
   el(id+'Date').textContent = n<=840 ? day(n) : '—'
   return n
 }
 function read() {
   const offer = {
-    event:'HD80606b-20211207', name:el('name').value.trim(),
+    event:eventKey, name:el('name').value.trim(),
     start:minute('start'), end:minute('end'), filter:el('filter').value,
     withdrawn:el('withdrawn').checked
   }
@@ -108,13 +127,13 @@ function draw(o,runs) {
   g.fillStyle = '#80f2cc'
   for(const {start,end} of runs)g.fillRect(x(start),106,Math.max(1,x(end-start)),9)
   g.fillStyle = '#c0cfe4'
-  g.fillText('7 Dec 22:00',0,135)
+  g.fillText(stamp(0),0,135)
   g.textAlign = 'right'
-  g.fillText('8 Dec 12:00',w,135)
-  if(w>290){g.textAlign='center';g.fillText('05:00 UTC',w/2,135)}
+  g.fillText(stamp(840),w,135)
+  if(w>290){g.textAlign='center';g.fillText(clock(420)+' UTC',w/2,135)}
 }
 
-let current, timer, trial
+let current, timer, trial, previous
 const testSlot = el('test-slot')
 function reportTrial(text, failed=false) {
   el('trial-result').classList.toggle('bad',failed)
@@ -137,15 +156,19 @@ testSlot.onclick=async()=>{
     await client.connect()
     const args={latitude:o.lat,longitude:o.lon,startMinute:o.start,endMinute:o.end,
       minAltitude:o.minAlt,clubOverlap:o.overlap}
+    if(future)args.event='2027'
     const result=await client.request('execute',{name:'test_replacement',args,requestId:crypto.randomUUID(),slyData:{}})
     if(current!==policy)return
+    if (result.startUTC!==date(0).toISOString().slice(0,16)+'Z') throw Error('Wrong event')
     const {coveredMinutes,requiredMinutes,minutesMissing,gapsUTC,connected,minimumOverlapMinutes}=result
     const coverage=coveredMinutes+' of '+requiredMinutes+' minutes covered. '
-    const reason=minutesMissing ? 'Gap at '+gapsUTC.map(g=>g.join('–')).join(', ')+' UTC.' :
+    let reason=minutesMissing ? 'Gap at '+gapsUTC.map(g=>g.join('–')).join(', ')+' UTC.' :
       'Handoff failed. Each pair needs at least '+Math.max(o.overlap,minimumOverlapMinutes)+' minutes together.'
+    if(!connected&&!minutesMissing&&result.trialClub==='Visiting club'&&result.trialStartUTC)
+      reason+=' Try starting at '+result.trialStartUTC+' UTC if available.'
     reportTrial(coverage+(connected?'The relay connects.':reason),!connected)
   } catch {
-    if(current===policy)reportTrial('Replay unavailable. Try again or save your policy to test it in Night Relay.',true)
+    if(current===policy)reportTrial('Check unavailable. Try again or import your file in Night Relay.',true)
   } finally {
     client?.dispose()
     if(current===policy){trial=null;testSlot.disabled=false}
@@ -158,7 +181,7 @@ function preview() {
   el('summary').classList.toggle('empty',!sum)
   el('summary').textContent = sum+' of '+(o.end-o.start)+' minutes eligible'
   el('note').textContent = o.withdrawn ? 'Withdrawn offers contribute no time.' :
-    o.filter!=='V' ? 'The replay requires V-band observations. R-band offers contribute no time.' :
+    o.filter!=='V' ? 'The plan requires V-band observations. R-band offers contribute no time.' :
     (sum ? runs.map(r=>stamp(r.start)+' – '+stamp(r.end)).join(', ')+' UTC. ' : 'No matching minutes. ')+
     'The target must reach '+o.minAlt+'° and the Sun must be at least 18° below the horizon.'
   el('rule').textContent = !o.withdrawn && flex && o.start ?
@@ -174,7 +197,7 @@ function update() {
   current = null
   try { current=read() } catch(e) { el('error').textContent=e.message }
   testSlot.disabled=!current||current.offer.withdrawn||current.offer.filter!=='V'
-  reportTrial(current&&testSlot.disabled?'Only active V-band offers can replace Halifax.':'',true)
+  reportTrial(current&&testSlot.disabled?'Only active V-band offers can replace '+(future?'Tokyo':'Halifax')+'.':'',true)
   for(const button of buttons) button.disabled=!current
   el('site').textContent=current?.offer.name || 'Check your policy'
   el('plot').getContext('2d').clearRect(0,0,el('plot').width,300)
@@ -183,6 +206,16 @@ function update() {
     el('summary').classList.add('empty')
     return
   }
+  if(previous && previous.offer.name===current.offer.name) {
+    const old=previous.offer
+    const changed=policyText(previous)!==policyText(current)
+    if(old.lat!==current.offer.lat||old.lon!==current.offer.lon)
+      el('revision-help').textContent='A different location needs a new club name. Keep your original coordinates for a revision.'
+    else if(changed&&current.offer.version<=old.version)
+      el('revision-help').textContent='Use +1 to increase the version before sharing this change to v'+old.version+'.'
+    else el('revision-help').textContent='To revise or withdraw v'+old.version+', share a new file with a higher version and the same club name and location.'
+  } else el('revision-help').textContent='For a revision, load your saved JSON, keep the name and location, increase the version and share the updated file.'
+  if(future)el('save').textContent=current.offer.withdrawn?'Save withdrawal JSON':'Save offer JSON'
   el('revision').textContent='v'+current.offer.version+' · UTC'
   el('json').textContent=policyText(current)
   el('summary').textContent='Checking sky…'
@@ -194,6 +227,16 @@ function feedback(message,error=false) {
 }
 el('editor').oninput=update
 el('editor').onsubmit=e=>e.preventDefault()
+el('bump').onclick=()=>{
+  const version=el('version')
+  version.value=Math.max(version.valueAsNumber||0,previous?.offer.version||0)+1
+  update()
+}
+el('withdrawn').oninput=()=>{
+  if(previous&&previous.offer.name===el('name').value.trim()&&
+     previous.offer.withdrawn!==el('withdrawn').checked&&el('version').valueAsNumber<=previous.offer.version)
+    el('version').value=previous.offer.version+1
+}
 el('open').onclick=()=>el('file').click()
 el('file').onchange=async e=>{
   const file=e.target.files[0]
@@ -201,7 +244,10 @@ el('file').onchange=async e=>{
   e.target.value=''
   try {
     if(file.size>65536)throw Error('Choose a policy file under 64 KB.')
-    const {offer,flex}=checkPolicy(JSON.parse(await file.text()))
+    const policy=checkPolicy(JSON.parse(await file.text()))
+    const {offer,flex}=policy
+    if (offer.event!==eventKey) throw Error(future?'Open the 2021 replay to edit this file.':'Open the 14 Feb 2027 plan to edit this file.')
+    previous=policy
     for(const key of [...fields,'name','filter']) el(key).value=offer[key]
     el('flex').value=flex
     el('withdrawn').checked=offer.withdrawn
@@ -226,13 +272,14 @@ function download(blob,extension) {
   const a=document.createElement('a')
   const url=URL.createObjectURL(blob)
   a.href=url
-  a.download='night-relay-'+current.offer.name.toLowerCase().replaceAll(' ','-')+'-v'+current.offer.version+'.'+extension
+  a.download='night-relay-'+(future?'2027-02-14-':'')+current.offer.name.toLowerCase().replaceAll(' ','-')+'-v'+current.offer.version+'.'+extension
   a.click()
+  previous=current
   setTimeout(()=>URL.revokeObjectURL(url),30000)
 }
 el('save').onclick=()=>{
   download(new Blob([policyText(current)],{type:'application/json'}),'json')
-  feedback('Policy ready to import in the relay.')
+  feedback((current.offer.withdrawn?'Withdrawal':'Offer')+' v'+current.offer.version+' saved. Share this file with the coordinator to update the plan.')
 }
 el('zip').onclick=()=>{
   download(archive(compile(current)),'zip')

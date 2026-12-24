@@ -9,15 +9,15 @@
 <link rel=stylesheet href="./style.css"><link rel="stylesheet" href="./guide.css">
 <header><strong><svg width=36 height=36 viewBox="0 0 36 36" fill=none stroke=currentColor stroke-width=1.8><circle cx=18 cy=18 r=11 /><ellipse cx=18 cy=18 rx=18 ry=5 transform="rotate(-36 18 18)"/><circle fill=currentColor cx=29 cy=6 r=2 /></svg> Night Relay</strong>
 <span>HD 80606 b &nbsp; / &nbsp; 7–8 Dec 2021 replay</span>
-<nav><a href="./campaign.html">Real campaign</a><a href="./club.html">Publish a club</a><button id="ask-guide">Ask the guide</button><button id=reset>Reset replay</button></nav></header>
+<nav><a id="switch" href="./?event=2027">Plan Feb 2027 →</a><a href="./club.html">Publish a club</a><button id="ask-guide">Ask the guide</button><button id=reset>Reset replay</button></nav></header>
 <main>
 <section id=hero>
 <article>
 <small class=tag>14-hour transit watch &nbsp; · &nbsp; Simulated offers</small>
 <small class=mobile>HD 80606 b · 7–8 Dec 2021 replay</small><h1 id=head></h1>
 <p id=problem></p>
-<div class=controls><button id=action class=primary></button><button id=check>Check offers</button></div>
-<p id=msg role=status></p><button id="trace" hidden>See agent activity ↗</button>
+<div class=controls><button id=action class=primary></button><button id=power hidden>Test battery ↗</button><button id=timing hidden>Timing only ↓</button><button id=check>Check offers</button></div>
+<p id=energy hidden></p><p id=msg role=status></p><button id="trace" hidden>See agent activity ↗</button>
 </article>
 <figure>
 <canvas id=globe width=880 height=620 aria-label="Globe centered on the night side of Earth"></canvas>
@@ -29,9 +29,12 @@
 <div id=metrics></div>
 <div class=title><b>Observation windows <em>UTC</em></b><button id=add>＋ Import club</button></div>
 <div class=row><small>Site / policy</small><div class=track id=ticks></div><small>Scenario</small></div>
-<div id=rows></div><p id=source></p>
+<div id=rows></div><div id=notice hidden role=status><span></span><button>Import backup</button></div><p id=source></p>
 <div class=legend><span>Eligible minutes</span><span>Excluded</span><span id=issue>Short overlap</span></div>
 </section>
+<details id=forecast hidden><summary>Why 14 February? See the prediction and its limits</summary>
+<p>The <a href="https://exoplanetarchive.ipac.caltech.edu/cgi-bin/TransitSearch/nph-transits-api?sname=HD80606b&amp;begin=2461400&amp;end=2461800&amp;format=json">NASA Exoplanet Archive</a> predicts a transit of HD 80606 b on 14 February 2027. Its 24 December 2026 snapshot gives ingress at 08:54, midpoint at 14:53 and egress at 20:53, with a one-sigma window of 08:41–21:05 (Pearson et al. 2022 solution).</p>
+<p>Those are archive clock values. <a href="https://exoplanetarchive.ipac.caltech.edu/docs/transit/transit_tips_troubleshoot.html">Time systems differ</a>. Our 08:00–22:00 UTC exercise adds time on both sides. Recheck the ephemeris and observing requirements before field use. All offers are fictional.</p></details>
 <section class="next"><a href="./campaign.html">Inspect 13 published runs ↗</a><a href="./audit.html">Check your schedule ↗</a><a href="./pilot.html">Run a club trial ↗</a></section>
 <button id="drill">Print club exercise &amp; answer key ↓</button>
 <section id="guide"></section>
@@ -42,9 +45,10 @@
 <div id=audit></div>
 </details>
 <details><summary>How this replay works</summary><p>The goal is to follow the star as Earth turns. Each club contributes a time slot. A handoff needs time when both clubs can observe the star together. This lets the teams compare their measurements.</p>
-<p>Night Relay publishes all four example club networks. The browser downloads a public manifest and a tool-free observer graph after permission. A local rule uses the published start allowance to accept or decline an adjustment. The club receives no proposed times. Clubs can <a href="./club.html">publish their own network</a> without editing the coordinator. Local policy files also work offline once the planner has loaded.</p>
+<p>Night Relay publishes four example club networks per date. The browser downloads a public manifest and a tool-free observer graph after permission. A local rule uses the published start allowance to accept or decline an adjustment. The club receives no proposed times. Clubs can <a href="./club.html">publish their own network</a> without editing the coordinator. Local policy files also work offline once the planner has loaded.</p>
 <p><a href="https://archive.aavso.org/aavso-alert-notice-755/">AAVSO Alert 755</a> gives the star’s position and asks for observations outside the transit. <a href="https://arxiv.org/abs/2208.14520">Pearson et al.</a> report a global campaign on 7–8 December 2021. <a href="https://www.jpl.nasa.gov/news/nasa-wants-you-to-help-study-planets-around-other-stars/">NASA JPL</a> explains why a long transit needed multiple observers.</p>
-<p>Our rounded 22:00–12:00 UTC window includes time around the roughly 12-hour transit. The exact window, all club policies and offers are fictional. No telescope is booked. The original sheet is a fixed snapshot. Check offers to read current local revisions.</p>
+<p id=historical>Our rounded 22:00–12:00 UTC window includes time around the roughly 12-hour transit. The exact window, all club policies and offers are fictional. No telescope is booked. The original sheet is a fixed snapshot. Check offers to read current local revisions.</p>
+<p>After a successful request, you can test the middle telescope on battery power. With permission, <a href="https://kolesnichenko575-boop.github.io/svitlo-planner/">Svitlo Planner</a> checks two durations on a fictional 500 Wh battery. The planner selects time within a permitted window. Allow for setup and real hardware losses before observing.</p>
 <p>The globe rotates around the approximate midnight meridian. Drag its time slider to inspect altitude values under Planning rules. Astronomy Engine calculates the target and Sun at both ends of each minute. The Sun must be at least 18° below the horizon and the star must clear the site's altitude limit. Each leg extends the previous one and overlaps it by the required minutes. This only checks scheduling. Weather, calibration, data quality and instrument equivalence remain unknown.</p>
 </details>
 <footer><a href="https://github.com/opsbreak-rakez-syed/night-relay" rel="noreferrer">Source &amp; tests ↗</a><a href="agent-manifest.json">Agent manifest</a><a href="./club.html">Club publisher</a></footer></main>
@@ -87,7 +91,8 @@
 <p id=context></p>
 <div id=address><label>Network URL<input type=url id=url></label><p>Or choose a policy from the <a href="./club.html" target="_blank" rel="noopener">club publisher</a>. Files stay on this device.</p><input aria-label="Local policy" id="file" type=file accept=".json,application/json"></div>
 <div id=destinations></div>
-<p>Requests omit credentials. Permission applies once.</p>
+<label id=loadChoice hidden>Sample telescope load <select id=watts><option value=80>80 W</option><option value=90>90 W</option></select></label>
+<p id=privacy>Requests omit credentials. Permission applies once.</p>
 <div class=controls><button value=cancel formnovalidate>Cancel</button><button value=ok id=allow class=primary>Allow once</button></div>
 </form>
 </dialog>

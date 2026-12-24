@@ -4,16 +4,17 @@ export function attachReplay(api) {
   replay = api;
 }
 
-function readRelay({ omit, compare, overlap }) {
-  const { clock, duration, solve, propose } = replay;
-  const limit = overlap ?? replay.getLimit();
-  const offers = replay.getOffers();
+export function readRelay({ omit, compare, overlap }, api = replay) {
+  const { clock, duration, solve, propose } = api;
+  const limit = overlap ?? api.getLimit();
+  const offers = api.getOffers();
   const names = offers.map(o => o.name);
   if (omit && !names.includes(omit)) return { names, explanation: 'Choose a club from this replay. ' + names.join(', ') };
   const sites = offers.filter(o => o.name !== omit);
   const plan = solve(sites, limit);
   const { covered, gaps, short, chain, best } = plan;
   const lines = [];
+  for (const o of sites.filter(o => o.battery && !o.omit)) lines.push(chain && !chain.some(r=>r.o===o) ? o.name+' is outside the selected chain.' : o.battery);
   const span = (a, b) => clock(a) + '–' + clock(b);
   if (omit || overlap != null) {
     lines.push('Simulation only' + (omit ? ' · without ' + omit : '') + ' · ' + limit + ' min minimum.');
@@ -58,24 +59,24 @@ function readRelay({ omit, compare, overlap }) {
     lines.push('The strictest of the two club rules and the planner minimum applies.\n' + rows.join('\n'));
   }
   return {
-    names, limit, covered, duration, connected: !!chain,
+    names, event: offers[0]?.event, limit, covered, duration, connected: !!chain,
     bestSite: best[0]?.name ?? null, bestMinutes: best[1],
     windowsUTC: plan.runs.map(r => r.o.name + ' ' + span(r.start, r.end)),
     explanation: lines.join('\n')
   };
 }
 
-function checkSky({ utc }) {
-  const { sky, clock, duration } = replay;
-  let m = replay.getMinute();
+export function checkSky({ utc }, api = replay) {
+  const { sky, clock, duration } = api;
+  let m = api.getMinute();
   if (utc != null) {
     const [hour, minute] = utc.split(':').map(Number);
-    m = ((hour + 2) % 24) * 60 + minute;
+    m = ((hour + 24 - Number(clock(0).slice(0,2))) % 24) * 60 + minute;
     if (!Number.isInteger(m) || m < 0 || m > duration || clock(m) !== utc) {
-      return { explanation: 'Choose a UTC time from 22:00 through midnight to 12:00, using HH:MM.' };
+      return { explanation: 'Choose a UTC time from ' + clock(0) + ' to ' + clock(duration) + ', using HH:MM.' };
     }
   }
-  const lines = replay.getOffers().map(o => {
+  const lines = api.getOffers().map(o => {
     const { star, sun } = sky(o)[m];
     const reason = sun > -18 ? 'too bright' : star < o.minAlt ? 'star too low' : 'sky limits met';
     return o.name + ' · star ' + star.toFixed(1) + '° (min ' + o.minAlt + '°), Sun ' + sun.toFixed(1) + '° · ' + reason;

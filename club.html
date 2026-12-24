@@ -11,21 +11,22 @@
 <body>
 <header>
   <strong><svg width="36" height="36" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="18" cy="18" r="11"/><ellipse cx="18" cy="18" rx="18" ry="5" transform="rotate(-36 18 18)"/><circle fill="currentColor" cx="29" cy="6" r="2"/></svg> Night Relay</strong>
-  <span>HD 80606 b &nbsp; / &nbsp; 7–8 Dec 2021 replay</span>
-  <a href="./">← Back to relay</a>
+  <span id="event-label">HD 80606 b &nbsp; / &nbsp; 7–8 Dec 2021 replay</span>
+  <a id="return" href="./">← Back to relay</a>
 </header>
 <main>
   <div class="intro">
-    <small class="tag">Club publisher &nbsp; / &nbsp; HD 80606 b</small>
+    <div class="event-line"><small class="tag" id="event-tag">Club publisher &nbsp; / &nbsp; 7–8 Dec 2021</small>
+    <a id="switch" href="./club.html?event=2027">Plan for 14 Feb 2027 →</a></div>
     <h1>Build an observing offer</h1>
-    <p>Set a public rule for a simulated club. Use approximate coordinates and leave out private schedules. This editor runs in your browser and uploads nothing.</p>
+    <p id="instructions">Set a public rule for a simulated club. Use approximate coordinates and leave out private schedules. This editor runs in your browser and uploads nothing.</p>
   </div>
   <div class="workspace">
     <section class="editor">
       <div class="heading"><h2>Club policy</h2><button id="open" type="button">Load JSON</button><input hidden type="file" id="file" accept=".json,application/json"></div>
       <form id="editor" autocomplete="off">
         <label class="wide">Club name<input id="name" required maxlength="32" value="Laurentides"></label>
-        <label>Version<input id="version" type="number" min="1" required value="1"></label>
+        <div class="version"><label for="version">Version</label><div><input id="version" type="number" min="1" required value="1"><button type="button" id="bump" aria-label="Increase version by one">+1</button></div></div>
         <label>Latitude (° N)<input id="lat" type="number" min="-90" max="90" required step="any" value="46"></label>
         <label>Longitude (° E)<input id="lon" type="number" min="-180" max="180" required step="any" value="-72"></label>
         <label>Filter<select id="filter"><option>V</option><option>R</option></select></label>
@@ -34,12 +35,13 @@
           <label>Start · <span id="startDate">8 Dec</span><input id="start" inputmode="text" required placeholder="HH:MM" maxlength="5" value="03:50"></label>
           <label>End · <span id="endDate">8 Dec</span><input id="end" inputmode="text" required placeholder="HH:MM" maxlength="5" value="08:32"></label>
         </div>
-        <p class="all hint">24-hour UTC &nbsp; · &nbsp; 7 Dec 22:00 to 8 Dec 12:00, 2021</p>
+        <p class="all hint" id="time-range">24-hour UTC &nbsp; · &nbsp; 7 Dec 22:00 to 8 Dec 12:00, 2021</p>
         <label>Min altitude (°)<input id="minAlt" required type="number" min="0" max="90" value="30"></label>
         <label>Overlap (min)<input id="overlap" required type="number" min="0" max="120" value="27"></label>
         <label>Earlier (min)<input id="flex" required type="number" min="0" max="90" value="0"></label>
         <p class="all hint">Give the minimum overlap for handoffs and how many minutes earlier your club can start (0–90).</p>
         <label class="all check"><input type="checkbox" id="withdrawn"> Withdraw this offer</label>
+        <p class="all hint" id="revision-help">For a revision, load your saved JSON, keep the name and location, increase the version and share the updated file.</p>
       </form>
       <p role="alert" id="error"></p>
     </section>
@@ -53,8 +55,8 @@
         <p id="rule"></p>
       </section>
       <section class="export">
-        <h2>Try your club</h2>
-        <p>Save the policy, then import the JSON file in <a href="./" target="_blank" rel="noopener">Night Relay ↗</a> to test it before hosting.</p>
+        <h2 id="export-title">Try your club</h2>
+        <p id="share-info">Save the policy, then import the JSON file in <a href="./" target="_blank" rel="noopener">Night Relay ↗</a> to test it before hosting.</p>
         <div class="buttons">
           <button class="primary" id="save">Save policy JSON</button>
           <button id="copy">Copy JSON</button>
@@ -70,7 +72,7 @@
           <ol>
             <li>Download the ZIP. It includes <code>agent-manifest.json</code>, <code>club.network.json</code> and <code>links.json</code>. The observer agent runs in the visitor’s browser. It has no tools or private calendar.</li>
             <li>Unzip all three files into one public HTTPS folder. Allow cross-origin reads on each file with <code>Access-Control-Allow-Origin: *</code>.</li>
-            <li>Import the network in <a href="https://opsbreak-rakez-syed.github.io/night-relay/">Night Relay</a>. Append <code>/club</code> to the folder address, for example <code>https://host.example/folder/club</code>. This names the network inside the manifest.</li>
+            <li>Import the network in <a class="plan-link" href="./" target="_blank" rel="noopener">Night Relay</a>. Append <code>/club</code> to the folder address, for example <code>https://host.example/folder/club</code>. This names the network inside the manifest.</li>
           </ol>
           <p>Keep the policy JSON. To revise or withdraw an offer, load it here, edit the fields, increase the version and replace the three hosted files.</p>
         </details>

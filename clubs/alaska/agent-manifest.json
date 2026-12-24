@@ -1,0 +1,29 @@
+{
+  "brand": "Alaska",
+  "networks": [
+    {
+      "name": "club",
+      "front_man": "observer",
+      "hocon": "./club.network.json",
+      "description": "Report a tentative observing offer or decide an earlier start for HD 80606 b on 14 February 2027.",
+      "tags": [
+        "astronomy",
+        "night-relay"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.openai.com/v1",
+    "byok_router": "https://api.openai.com/v1",
+    "mock": false
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": []
+  },
+  "deployment": {
+    "mode": "static",
+    "direct_byok": true
+  }
+}

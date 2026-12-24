@@ -20,7 +20,7 @@ async function localChat({ messages, tools, signal }) {
   const i = messages.findLastIndex(m => m.role === 'user');
   const text = normalize(messages[i].content);
   const results = messages.slice(i + 1).filter(m => m.role === 'tool');
-  const loss = /\b(lose|lost|losing|withdraw\w*|remove|without|drops? out|offline|unavailable|omit|exclude|cloud\w*)\b/.test(text);
+  const loss = /\b(lose|lost|losing|withdraw\w*|remove|without|drops? out|offline|unavailable|omit|exclude|knock(?:ed|s)? out|rains?|rainy|rained out|storms?|fog|snow|cloud\w*)\b/.test(text);
   const args = {};
   if (/\b(compare|comparison|versus|vs|thresholds|overlaps)\b/.test(text)) args.compare = true;
   const amount = text.match(/\b(\d{1,3})[ -]*(?:min|overlap)|\boverlap (?:of |to )?(\d{1,3})\b/);
@@ -84,7 +84,7 @@ export async function initGuide(api) {
   root.innerHTML = '<div class="guide-line"><h2 id="guide-heading">Ask the guide</h2>' +
     '<small id="guide-mode"></small><button id="guide-settings" aria-controls="guide-dialog">Model settings</button></div>' +
     '<div id="guide-log" role="log" aria-label="Guide messages" tabindex="0"></div>' +
-    '<div class="guide-line" id="guide-samples"><button>Why does 100% fail?</button><button>What if we lose Halifax?</button>' +
+    '<div class="guide-line" id="guide-samples"><button>Why does 100% fail?</button><button>What if we lose ' + (future ? 'Tokyo' : 'Halifax') + '?</button>' +
     '<button>Compare overlaps</button><button>Explain the sky</button><button>Next fix</button></div>' +
     '<form id="guide-form" class="guide-line"><input aria-label="Ask about this replay" data-agent-check="input" maxlength="800" ' +
     'placeholder="Ask about this replay…" autocomplete="off" required><button class="primary" data-agent-check="send">Send</button></form>' +
@@ -179,7 +179,7 @@ export async function initGuide(api) {
     controls.forEach(el => { el.disabled = true; });
     try {
       let answer = await engine.run(prompt);
-      const intent = /\b(sky|star|sun|dark|horizon|altitude|relay|gap|minutes?|coverage|fail|best\w*|lose|without|halifax|prague|boise|compare|overlaps?|fix|handoffs?)\b/i;
+      const intent = /\b(sky|star|sun|dark|horizon|altitude|relay|gap|minutes?|coverage|fail|best\w*|lose|without|tokyo|ladakh|alaska|seoul|halifax|prague|boise|rain|storm|clouds|compare|overlaps?|fix|handoffs?)\b/i;
       const fallback = engine.endpoint && !declined && !calculation && intent.test(prompt);
       if (fallback) {
         const local = new GuideEngine({originUrl: new URL('./', import.meta.url).href});

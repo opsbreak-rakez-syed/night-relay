@@ -138,4 +138,14 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #96fd
 @media(max-width:1120px){header span{display:none}.mobile{display:block}}
 @media(max-width:720px){header{height:auto;flex-wrap:wrap;gap:10px;padding:12px 0}nav{width:100%;justify-content:space-between}}
 @media(max-width:470px){nav{display:grid;grid-template-columns:1fr 1fr}nav a{text-align:center}.next{justify-content:start}}
-
+#switch{font-weight:650}
+#energy,#notice{border-left:2px solid var(--a);padding:7px 12px;color:#ffd2ac;background:#ffb2780a;font-size:14px;margin:10px 0 0;max-width:570px}
+.good #energy{color:var(--green);border-color:currentColor;background:#80f2cc0a}
+#notice:not([hidden]){display:flex;align-items:center;gap:12px;justify-content:space-between;margin:10px 24px;max-width:none}
+#notice button{flex:none}
+#loadChoice select{margin-left:10px}
+#hero .controls{flex-wrap:wrap}
+#forecast{margin:10px 0}
+#forecast summary{color:#aac5f0}
+@media(max-width:700px){#notice:not([hidden]){margin:8px 10px;flex-wrap:wrap}#hero .controls button{white-space:normal}}
+.good #energy.unused{color:#bccbde;background:#afcaf409;border-color:#8396b2}

@@ -1,9 +1,22 @@
 const A=typeof module==='undefined'?Astronomy:require('./astro.js')
-const date=m=>new Date(Date.UTC(2021,11,7,22,m)), clock=m=>date(m).toISOString().slice(11,16)
+function createPlan(future=false){
+const eventKey=future?'HD80606b-20270214':'HD80606b-20211207'
+const samples=(future?[
+ ['Alaska',64,-148,0,380,30,0],
+ ['Tokyo',36,140,375,635,30,0],
+ ['Ladakh',33,79,600,840,30,0]
+]:[
+ ['Prague',50,14,0,380,30,15],
+ ['Halifax',45,-64,375,635,32,20],
+ ['Boise',44,-116,600,840,34,15]
+]).map(([name,lat,lon,start,end,minAlt,overlap])=>({name,lat,lon,start,end,minAlt,overlap,version:1,filter:'V',withdrawn:false,event:eventKey}))
+const date=m=>new Date(future?Date.UTC(2027,1,14,8,m):Date.UTC(2021,11,7,22,m)), clock=m=>date(m).toISOString().slice(11,16)
 const span=(a,b)=>clock(a)+'–'+clock(b)
 const duration=840
 // The supplied stellar distance is nominal. Parallax is negligible here.
-A.DefineStar('Star1',9+22/60+37.57/3600,50+36/60+13.4/3600,190)
+const star=future?'Star3':'Star1'
+if(future)A.DefineStar(star,140.6569501/15,50.6037764,190)
+else A.DefineStar(star,9+22/60+37.57/3600,50+36/60+13.4/3600,190)
 const memo=new Map()
 const positionOK=o=>!!o&&Number.isFinite(o.lat)&&Number.isFinite(o.lon)&&Math.abs(o.lat)<=90&&Math.abs(o.lon)<=180
 const intervalOK=o=>[o.start,o.end,o.minAlt,o.overlap].every(Number.isSafeInteger)&&
@@ -19,15 +32,15 @@ function sky(o){
       const p=A.Equator(body,t,observer,true,true)
       return A.Horizon(t,observer,p.ra,p.dec).altitude
     }
-    return {star:alt('Star1'),sun:alt('Sun')}
+    return {star:alt(star),sun:alt('Sun')}
   })
   if(memo.size>=128)memo.delete(memo.keys().next().value)
   memo.set(key,samples)
   return samples
 }
 function windows(o){
-  if(!positionOK(o)||!intervalOK(o)||o.withdrawn||o.filter!=='V'||o.offline||o.omit||
-     (o.event!==undefined&&o.event!=='HD80606b-20211207'))return []
+  if(!positionOK(o)||!intervalOK(o)||o.withdrawn||o.filter!=='V'||o.offline||o.omit||o.noPower||
+     (o.event!==undefined&&o.event!==eventKey))return []
   const samples=sky(o)
   const allowed=m=>samples[m].star>=o.minAlt&&samples[m].sun<=-18
   const runs=[]
@@ -129,9 +142,14 @@ function propose(offers,limit=20){
   return null
 }
 function validate(o){
-  if(!positionOK(o)||!intervalOK(o)||o.event!=='HD80606b-20211207'||typeof o.name!=='string'||
+  if(!positionOK(o)||!intervalOK(o)||o.event!==eventKey||typeof o.name!=='string'||
     !/^[\p{L} .-]{1,32}$/u.test(o.name)||!/[\p{L}]/u.test(o.name)||
     !Number.isSafeInteger(o.version)||o.version<1||!['V','R'].includes(o.filter)||typeof o.withdrawn!=='boolean')throw Error('Invalid offer')
   return Object.fromEntries(['event','name','lat','lon','version','start','end','overlap','minAlt','filter','withdrawn'].map(k=>[k,o[k]]))
 }
-if(typeof module!=='undefined')module.exports={solve,propose,sky,validate,windows,span}
+return {date,clock,span,sky,solve,validate,propose,windows,duration,samples,eventKey}
+}
+const future=typeof location!=='undefined' && /\/(?:index\.html|club\.html)?$/.test(location.pathname) &&
+  new URLSearchParams(location.search).get('event')==='2027'
+const {date,clock,span,sky,solve,validate,propose,windows,duration,samples,eventKey}=createPlan(future)
+if(typeof module!=='undefined')module.exports={solve,propose,sky,validate,windows,span,createPlan}
