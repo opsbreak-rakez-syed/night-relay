@@ -4,10 +4,12 @@
     "name": "night_relay",
     "front_man": "relay_guide",
     "hocon": "./night_relay.network.json",
-    "description": "Check simulated observing offers for the HD 80606 b transit. Test handoffs, club losses and sky limits without changing the plan.",
+    "description": "Find gaps between published HD 80606 b observations. Test a proposed telescope, learn why it falls short and discover the next shift.",
     "tags": ["astronomy", "scheduling", "education"],
     "sample_queries": [
-      "Why does 100% fail?",
+      "Where is the missing run?",
+      "Could Halifax cover it?",
+      "Could Newfoundland take the rest?",
       "What if we lose Halifax?",
       "Compare overlaps",
       "Explain the sky at 04:15 UTC",
@@ -35,6 +37,6 @@
     "version": 1,
     "module": "./site-actions.js",
     "bridge": "./bridge/action-bridge.html",
-    "agentTools": ["read_relay", "check_sky"]
+    "agentTools": ["read_vacancy", "test_vacancy", "read_relay", "check_sky"]
   }
 }

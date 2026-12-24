@@ -6,8 +6,8 @@
   "license": "Apache-2.0",
   "scripts": {
     "start": "node serve.mjs",
-    "test": "node --test tests/plan.test.cjs tests/club.mjs tests/campaign.mjs tests/audit.test.cjs",
-    "browser": "node tests/replay.mjs && node tests/club-browser.mjs && node tests/portable.mjs && node tests/guide.mjs && node tests/inbound.mjs && node tests/history.mjs && node tests/audit.mjs && node tests/pilot.mjs && node tests/future-club.mjs && node tests/power.mjs"
+    "test": "node --test tests/plan.test.cjs tests/club.mjs tests/campaign.mjs tests/audit.test.cjs tests/reserve.mjs tests/vacancy.mjs",
+    "browser": "node tests/watch.mjs && node tests/observer.mjs && node tests/replay.mjs && node tests/club-browser.mjs && node tests/portable.mjs && node tests/guide.mjs && node tests/inbound.mjs && node tests/history.mjs && node tests/audit.mjs && node tests/pilot.mjs && node tests/future-club.mjs && node tests/power.mjs"
   },
   "devDependencies": {
     "playwright": "1.66.1"

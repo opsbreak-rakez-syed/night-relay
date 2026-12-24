@@ -1,5 +1,6 @@
 import {runs,analyze,source} from '../campaign.mjs'
 import {readRelay,checkSky} from '../site-actions.js'
+import {registerVacancies} from '../vacancy-actions.mjs'
 
 // Each request starts with public samples. Never read the coordinator tab,
 // saved values, peer links, chat or credentials here.
@@ -54,4 +55,5 @@ export function registerActions(actions){
    inputSchema:schema({omit:{type:'string',enum:runs.map(r=>r.id)}}),
    execute:({omit})=>({...analyze(omit),omitted:omit||null,source,runIds:runs.map(r=>r.id),startUTC:'2021-12-07T22:00:00Z',endUTC:'2021-12-08T12:00:00Z',
      scope:'Table 2 span union only. No continuity or data quality inference.'})});
+ registerVacancies(actions,common)
 }

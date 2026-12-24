@@ -16,7 +16,7 @@ try {
   p.on('request', r => {
     if (r.url().includes('/clubs/') || !r.url().startsWith(url)) external.push(r.url());
   });
-  await p.goto(url);
+  await p.goto(url+'classic.html');
   const ask = async question => {
     const count = await p.locator('#guide-log p').count();
     await p.fill('[data-agent-check=input]', question);

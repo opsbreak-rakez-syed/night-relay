@@ -20,7 +20,7 @@ try{
  const click=s=>p.locator(s).first().click();
  const text=id=>p.locator(id).innerText();
  p.setDefaultTimeout(16000);
- await p.goto(site);await p.waitForSelector('#action:has-text("Halifax")');
+ await p.goto(site+'classic.html');await p.waitForSelector('#action:has-text("Halifax")');
  await p.evaluate(()=>document.fonts.ready);
  const capture=async name=>{if(process.env.CAPTURE)await p.screenshot({path:process.env.CAPTURE+'/'+name+'.png',animations:'disabled'})};
  await capture('01-night');

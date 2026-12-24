@@ -1,6 +1,27 @@
 # Night Relay
 
-**[Plan 14 February 2027](https://opsbreak-rakez-syed.github.io/night-relay/?event=2027)** · [Replay 2021](https://opsbreak-rakez-syed.github.io/night-relay/) · [Publish a club](https://opsbreak-rakez-syed.github.io/night-relay/club.html) · [Agent manifest](agent-manifest.json)
+**[Find the missing telescope](https://opsbreak-rakez-syed.github.io/night-relay/)** · [Plan 14 February 2027](https://opsbreak-rakez-syed.github.io/night-relay/#2027) · [Try the club website](https://opsbreak-rakez-syed.github.io/night-relay/observer/) · [Action contract](HANDOFF.md)
+
+Thirteen reported observing runs intersect a long transit watch for HD 80606 b. Between two groups of timestamps there are **1 hour, 56 minutes and 10 seconds** with no listed run. Could a telescope near you have covered the gap?
+
+The page opens inside this space. Black bars mark reported runs. The yellow band expands for inspection. Blue hatching shows what a hypothetical telescope could cover. It leaves the published record intact.
+
+1. Choose **Try Halifax**. The star clears 30° at 02:09 UTC. Halifax could cover 109 of the 157 requested minutes. Try varying the altitude limit.
+2. Keep Halifax at the default settings. The remaining gap lasts 27 minutes and 33 seconds. Round out to 28 minutes and add 20 minutes on each end to compare instruments. Test Newfoundland against that **01:21–02:29 UTC** request.
+3. From the [club website](observer/), approve one consultation. The example club discovers the gap, tests Halifax and passes the returned shift to Newfoundland. Closing at 02:28 covers every minute, yet the two sites share only 19. Stay one more minute to meet the rule. Changing the club hours makes no further web requests.
+4. On **14 Feb 2027**, enter a public alias, approximate coordinates and available hours. Save a suitable offer as JSON. The club publisher can load and revise the file. It contains the coordinates and hours you entered. Nobody is booked. Confirm availability separately.
+
+The 20-minute overlap is a teaching choice. [AAVSO Alert 755](https://archive.aavso.org/aavso-alert-notice-755/) separately requested baseline measurements outside the transit. The published timestamps cannot establish whether anyone else observed.
+
+## Connect another site
+
+See the [action contract](HANDOFF.md). Start with `read_vacancy`. Call `test_vacancy` with `{"latitude":45,"longitude":-64}` to learn which minutes fit and why others fail. Pass the returned `nextShifts` bounds to the next telescope with the same handoff setting. Public actions never read a visitor's open plan.
+
+Serve the [observer](observer/) and [runtime](runtime/) folders side by side with the licenses on HTTPS or loopback HTTP. The [client](observer/visit.mjs) supplies two example locations. Its own hours stay local. This project publishes both examples. The [integration test](tests/observer.mjs) uses a separate origin. Set ALL_ENGINES=1 for the [main page tests](tests/watch.mjs) with Playwright Firefox and WebKit installed.
+
+## Classic planning exercises
+
+**[Rehearse with fictional clubs](https://opsbreak-rakez-syed.github.io/night-relay/?event=2027)** · [Replay 2021](https://opsbreak-rakez-syed.github.io/night-relay/classic.html) · [Publish a club](https://opsbreak-rakez-syed.github.io/night-relay/club.html) · [Agent manifest](agent-manifest.json)
 
 Three telescope schedules cover every minute of a 14-hour observing window. The first two observers share five minutes. Their plan calls for twenty. Can a club begin a little earlier, and what happens if it drops out?
 

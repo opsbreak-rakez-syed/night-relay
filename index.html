@@ -1,101 +1,140 @@
 <!doctype html>
-<html lang=en>
-<meta charset=utf-8><meta name="referrer" content="no-referrer">
-<meta name="description" content="Can three astronomy clubs cover one long exoplanet transit? Run their public observing rules in your browser and repair a broken handoff.">
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Thirteen published telescope runs left one gap. Test whether your site could have filled it, then plan a night in February 2027.">
+<meta name="theme-color" content="#e6ebea">
+<script>
+  // Keep links from the original release working.
+  if (['2021','2027'].includes(new URLSearchParams(location.search).get('event')))
+    location.replace('./classic.html'+location.search+location.hash)
+</script>
+<title>A telescope goes here · Night Relay</title>
+<link rel="icon" href="data:,">
 <link rel="agent-manifest" href="agent-manifest.json">
-<meta name=viewport content="width=device-width,initial-scale=1">
-<title>Night Relay · HD 80606 b</title>
-<link rel=icon href="data:,">
-<link rel=stylesheet href="./style.css"><link rel="stylesheet" href="./guide.css">
-<header><strong><svg width=36 height=36 viewBox="0 0 36 36" fill=none stroke=currentColor stroke-width=1.8><circle cx=18 cy=18 r=11 /><ellipse cx=18 cy=18 rx=18 ry=5 transform="rotate(-36 18 18)"/><circle fill=currentColor cx=29 cy=6 r=2 /></svg> Night Relay</strong>
-<span>HD 80606 b &nbsp; / &nbsp; 7–8 Dec 2021 replay</span>
-<nav><a id="switch" href="./?event=2027">Plan Feb 2027 →</a><a href="./club.html">Publish a club</a><button id="ask-guide">Ask the guide</button><button id=reset>Reset replay</button></nav></header>
+<link rel="preload" href="./face.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="./watch.css"><link rel="stylesheet" href="./guide.css"><link rel="stylesheet" href="./watch-guide.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./">Night Relay</a>
+  <div class="nights" role="group" aria-label="Choose a night">
+    <button type="button" data-night="2021" aria-pressed="true">8 Dec 2021</button>
+    <button type="button" data-night="2027" aria-pressed="false">14 Feb 2027</button>
+  </div>
+  <nav aria-label="More">
+    <a href="./observer/">Be the observer</a>
+    <a href="./audit.html">Private schedule check</a>
+    <a href="./classic.html">Classic version</a>
+    <span id="ask-slot"><button type="button" id="ask-guide">Ask</button></span>
+  </nav>
+</header>
+
 <main>
-<section id=hero>
-<article>
-<small class=tag>14-hour transit watch &nbsp; · &nbsp; Simulated offers</small>
-<small class=mobile>HD 80606 b · 7–8 Dec 2021 replay</small><h1 id=head></h1>
-<p id=problem></p>
-<div class=controls><button id=action class=primary></button><button id=power hidden>Test battery ↗</button><button id=timing hidden>Timing only ↓</button><button id=check>Check offers</button></div>
-<p id=energy hidden></p><p id=msg role=status></p><button id="trace" hidden>See agent activity ↗</button>
-</article>
-<figure>
-<canvas id=globe width=880 height=620 aria-label="Globe centered on the night side of Earth"></canvas>
-<label for=minute id=time></label>
-<input type=range min=0 max=840 value=375 id=minute aria-label="Rotate Earth by UTC minute">
-</figure>
+<section id="night" data-year="2021" aria-label="The night, from top to bottom in UTC">
+<script>
+// Begin at true scale, before first paint. Open anyway if the module is slow.
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches && location.hash !== '#2027') {
+  const night = document.getElementById('night')
+  night.classList.add('closed')
+  setTimeout(() => { if (!night.dataset.ready) night.classList.remove('closed') }, 1200)
+}
+</script>
+  <div class="band before"><div class="ruler" aria-hidden="true"></div><div class="slot" aria-hidden="true"></div></div>
+
+  <div class="band gap">
+    <div class="ruler" aria-hidden="true"></div>
+    <div class="say">
+      <h1 id="head" tabindex="-1">A telescope goes here.</h1>
+      <div id="answer">
+        <p>On 8 December 2021, telescopes followed the planet HD 80606 b across its star. Thirteen published runs leave 1 h 56 min 10 s with none listed.</p>
+      </div>
+      <section id="plan" aria-label="Sites you kept" hidden></section>
+    </div>
+    <div class="slot" aria-hidden="true"></div>
+    <p id="empty" aria-hidden="true"></p>
+    <div class="ask">
+      <div class="lead">
+        <h2 id="question">Could it have been yours?</h2>
+        <div class="chips">
+          <button type="button" data-place="Halifax">Try Halifax</button>
+          <button type="button" data-place="Newfoundland">Try Newfoundland</button>
+        </div>
+      </div>
+      <div class="map"><canvas id="map" role="img" aria-label="Map of places where the star is high and the sky is dark. Use the latitude and longitude fields to choose a place by keyboard."></canvas></div>
+      <p id="key"></p>
+      <form id="site" autocomplete="off" novalidate>
+        <label class="name">Site name <input id="name" maxlength="32"></label>
+        <label>Lat °N <input id="lat" type="number" min="-90" max="90" step="any" inputmode="text"></label>
+        <label>Lon °E <input id="lon" type="number" min="-180" max="180" step="any" inputmode="text"></label>
+        <label class="hours">From UTC <input id="from" maxlength="5" placeholder="HH:MM"></label>
+        <label class="hours">To UTC <input id="to" maxlength="5" placeholder="HH:MM"></label>
+        <label class="rule">Star above ° <input id="alt" type="number" min="0" max="90" value="30"></label>
+        <label class="rule">Handoff min <input id="handoff" type="number" min="0" max="60" value="20"></label>
+        <button class="go">Test</button>
+        <button type="button" class="text" id="more" aria-expanded="false">Hours and limits</button>
+      </form>
+      <p id="locked" class="quiet" hidden>To change the handoff, undo the sites you kept.</p>
+      <p id="error" role="alert"></p>
+    </div>
+  </div>
+
+  <div class="band after"><div class="ruler" aria-hidden="true"></div><div class="slot" aria-hidden="true"></div></div>
+
+  <div id="done" hidden>
+    <h2 id="doneHead" tabindex="-1"></h2>
+    <div id="doneBody"></div>
+    <p class="quiet">This tests the sky only. Weather, equipment and whether anyone was awake are unknown. The published record stays as it is.</p>
+    <div class="moves">
+      <button type="button" class="go" id="ahead">Next, plan 14 Feb 2027</button>
+      <button type="button" id="again">Open the gap again</button>
+    </div>
+  </div>
 </section>
-<section id=panel>
-<div id=metrics></div>
-<div class=title><b>Observation windows <em>UTC</em></b><button id=add>＋ Import club</button></div>
-<div class=row><small>Site / policy</small><div class=track id=ticks></div><small>Scenario</small></div>
-<div id=rows></div><div id=notice hidden role=status><span></span><button>Import backup</button></div><p id=source></p>
-<div class=legend><span>Eligible minutes</span><span>Excluded</span><span id=issue>Short overlap</span></div>
+<p id="live" class="unseen" role="status"></p>
+
+<div class="below">
+<section id="record">
+  <h2>The published record</h2>
+  <p>These 13 start and stop times come from one paper about a worldwide campaign. We checked them against 22:00–12:00 UTC. They can't show whether a telescope recorded without breaks, or whether someone not listed was observing.</p>
+  <div class="legend"><span class="ink">Published run</span><span class="blank">No listed run</span><span class="test">Your test, not an observation</span></div>
+  <details><summary>See all 13 runs</summary>
+    <table><thead><tr><th>Run</th><th>Start UTC</th><th>Stop UTC</th></tr></thead><tbody id="runs"></tbody></table>
+    <p><a href="./runs.csv" download>Download CSV</a></p>
+  </details>
 </section>
-<details id=forecast hidden><summary>Why 14 February? See the prediction and its limits</summary>
-<p>The <a href="https://exoplanetarchive.ipac.caltech.edu/cgi-bin/TransitSearch/nph-transits-api?sname=HD80606b&amp;begin=2461400&amp;end=2461800&amp;format=json">NASA Exoplanet Archive</a> predicts a transit of HD 80606 b on 14 February 2027. Its 24 December 2026 snapshot gives ingress at 08:54, midpoint at 14:53 and egress at 20:53, with a one-sigma window of 08:41–21:05 (Pearson et al. 2022 solution).</p>
-<p>Those are archive clock values. <a href="https://exoplanetarchive.ipac.caltech.edu/docs/transit/transit_tips_troubleshoot.html">Time systems differ</a>. Our 08:00–22:00 UTC exercise adds time on both sides. Recheck the ephemeris and observing requirements before field use. All offers are fictional.</p></details>
-<section class="next"><a href="./campaign.html">Inspect 13 published runs ↗</a><a href="./audit.html">Check your schedule ↗</a><a href="./pilot.html">Run a club trial ↗</a></section>
-<button id="drill">Print club exercise &amp; answer key ↓</button>
+
+<section>
+  <h2>How a site is tested</h2>
+  <p>Every minute needs the star above your altitude limit and the Sun at least 18° below the horizon. The 20-minute handoff lets two telescopes observe together so their readings can be compared. Both numbers are planning choices you can change.</p>
+  <p>The map samples the sky across the shift. The test checks every minute. Your entries stay in this browser unless you save a file.</p>
+</section>
+
+<section>
+  <h2>Ask from your own website</h2>
+  <p>Another site can ask the same question with its own coordinates and hours. The <code>test_vacancy</code> action returns what fits, what blocks the rest and the next shift to find. It reads nothing from this page and books nothing.</p>
+  <pre><code>test_vacancy({ latitude: 45, longitude: -64 })
+→ partial · 109 of 157 min
+→ next shift 01:21–02:29 UTC</code></pre>
+  <p><a href="./observer/">Try it as the observer</a>. A club keeps its hours hidden, and stopping at 02:28 instead of 02:29 changes the answer.</p>
+  <p><a href="./HANDOFF.md">Read the contract</a> or the <a href="./agent-manifest.json">agent manifest</a>.</p>
+</section>
+
 <section id="guide"></section>
-<details><summary>Planning rules &amp; club controls</summary>
-<p>This replay uses an illustrative 20-minute overlap to compare simultaneous readings. Choose a minimum overlap for every handoff <select id=limit><option>5</option><option>15</option><option selected>20</option><option>25</option><option>30</option><option>45</option></select> minutes. The stricter club requirement always wins. Only V-band offers count.</p>
-<p>Withdraw and Restore model a change locally. The links below show public club policies. Check offers replaces counteroffers with the latest published hours. The calendar uses the displayed versions, including any that still come from the original sheet. This is a planning exercise. No reservations are made.</p>
-<div id=clubLinks></div><h3 id=skytime></h3><div id=skydata></div>
-<div id=audit></div>
-</details>
-<details><summary>How this replay works</summary><p>The goal is to follow the star as Earth turns. Each club contributes a time slot. A handoff needs time when both clubs can observe the star together. This lets the teams compare their measurements.</p>
-<p>Night Relay publishes four example club networks per date. The browser downloads a public manifest and a tool-free observer graph after permission. A local rule uses the published start allowance to accept or decline an adjustment. The club receives no proposed times. Clubs can <a href="./club.html">publish their own network</a> without editing the coordinator. Local policy files also work offline once the planner has loaded.</p>
-<p><a href="https://archive.aavso.org/aavso-alert-notice-755/">AAVSO Alert 755</a> gives the star’s position and asks for observations outside the transit. <a href="https://arxiv.org/abs/2208.14520">Pearson et al.</a> report a global campaign on 7–8 December 2021. <a href="https://www.jpl.nasa.gov/news/nasa-wants-you-to-help-study-planets-around-other-stars/">NASA JPL</a> explains why a long transit needed multiple observers.</p>
-<p id=historical>Our rounded 22:00–12:00 UTC window includes time around the roughly 12-hour transit. The exact window, all club policies and offers are fictional. No telescope is booked. The original sheet is a fixed snapshot. Check offers to read current local revisions.</p>
-<p>After a successful request, you can test the middle telescope on battery power. With permission, <a href="https://kolesnichenko575-boop.github.io/svitlo-planner/">Svitlo Planner</a> checks two durations on a fictional 500 Wh battery. The planner selects time within a permitted window. Allow for setup and real hardware losses before observing.</p>
-<p>The globe rotates around the approximate midnight meridian. Drag its time slider to inspect altitude values under Planning rules. Astronomy Engine calculates the target and Sun at both ends of each minute. The Sun must be at least 18° below the horizon and the star must clear the site's altitude limit. Each leg extends the previous one and overlaps it by the required minutes. This only checks scheduling. Weather, calibration, data quality and instrument equivalence remain unknown.</p>
-</details>
-<footer><a href="https://github.com/opsbreak-rakez-syed/night-relay" rel="noreferrer">Source &amp; tests ↗</a><a href="agent-manifest.json">Agent manifest</a><a href="./club.html">Club publisher</a></footer></main>
-<section id="paper">
-<article>
-<div class="strap">Night Relay &nbsp; / &nbsp; Observer sheet &nbsp; + &nbsp; 01</div>
-<h2>Can we cover the transit?</h2>
-<p>HD 80606 b &nbsp; / &nbsp; 7–8 December 2021 &nbsp; / &nbsp; 22:00–12:00 UTC</p>
-<p>Assign one person to each club and one to coordinate. You have ten minutes to cover the entire 840-minute window. Adjacent observers need time together to compare readings. Use the strictest minimum set by either club or the coordinator.</p>
-<h3 id="floor"></h3>
-<table><thead><tr><th>Club</th><th>Eligible times • UTC</th><th>Minimum</th><th>Source</th></tr></thead><tbody id="sheet"></tbody></table>
-<p>Times after midnight fall on 8 December. Only active V-band offers in darkness with the star high enough count. A dash means no usable minutes.</p>
-<h3>01 &nbsp; Count the minutes</h3>
-<p>How much of the window is covered at least once? Mark any gaps.</p><div class="writing"></div>
-<h3>02 &nbsp; Test the handoffs</h3>
-<p>Choose a sequence and calculate each shared interval. Where does it fall short?</p><div class="writing"></div>
-<h3>03 &nbsp; Ask for one change</h3>
-<p>Write the exact start you would request, or list the times a new site needs to cover.</p><div class="writing"></div>
-</article>
-<article>
-<div class="strap">Night Relay &nbsp; / &nbsp; Coordinator key &nbsp; + &nbsp; 02</div>
-<h2>Run the handoff drill</h2>
-<p>Keep this sheet with the coordinator. Give observers page one. The answer below uses the plan as it appears when you print.</p>
-<section class="solution"><h3 id="verdict"></h3><p id="printed"></p></section>
-<h3>Try the original scenario</h3>
-<p>Select Reset replay. Prague covers 380 minutes, the longest single slot. All three clubs together cover 840 minutes, yet Prague and Halifax share only 04:15–04:20. Five minutes falls short of the twenty required.</p>
-<p>Ask Halifax to begin at 04:00. Review the address before allowing a load. The example policy accepts up to twenty minutes earlier. Confirm that the handoffs now last twenty and thirty-five minutes.</p>
-<h3>One minute changes the outcome</h3>
-<p>Withdraw Halifax. The gap runs from 04:20 to 08:00. Assign a new club the same sky limits and coordinates as the default club publisher. Set a thirty-minute minimum and finish at 08:32.</p>
-<p>Compare starts at 03:51 and 03:50. Both cover the entire gap. Only the second gives Prague thirty minutes of shared time. The handoff to Boise lasts thirty-two minutes.</p>
-<h3>Discuss before observing</h3>
-<p>What would weather or incompatible equipment change? Who confirms timing and calibration? What information should a club keep private?</p>
-<div class="credit">Fictional offers • Training only • Based on AAVSO Alert 755<br>opsbreak-rakez-syed.github.io/night-relay/</div>
-</article>
-</section>
-<dialog id="history"><form method="dialog"><h2>Agent activity</h2><p>Club policies run here in your browser. The files and versions below belong to this replay.</p><ol id="events"></ol><button>Close</button></form></dialog>
-<dialog id="consent" aria-labelledby=purpose>
-<form method=dialog>
-<h2 id=purpose></h2>
-<p id=context></p>
-<div id=address><label>Network URL<input type=url id=url></label><p>Or choose a policy from the <a href="./club.html" target="_blank" rel="noopener">club publisher</a>. Files stay on this device.</p><input aria-label="Local policy" id="file" type=file accept=".json,application/json"></div>
-<div id=destinations></div>
-<label id=loadChoice hidden>Sample telescope load <select id=watts><option value=80>80 W</option><option value=90>90 W</option></select></label>
-<p id=privacy>Requests omit credentials. Permission applies once.</p>
-<div class=controls><button value=cancel formnovalidate>Cancel</button><button value=ok id=allow class=primary>Allow once</button></div>
-</form>
-</dialog>
-<script src=./astro.js></script><script src=./array.js></script><script src=./geo.js></script><script src=./topo.js></script>
-<script src=./plan.js></script><script type=module src=./app.js></script>
+<footer>
+  <p><a href="./audit.html">Check a private schedule</a> · <a href="./club.html?event=2027">Edit or publish an offer</a> · <a href="./classic.html">Classic version</a></p>
+  <p>Run times adapted from <a href="https://discovery.ucl.ac.uk/id/eprint/10167610/1/Pearson_2022_AJ_164_178.pdf#page=4">Table 2, Kyle A. Pearson et al. (2022)</a>, <cite>Utilizing a Global Network of Telescopes to Update the Ephemeris for the Highly Eccentric Planet HD 80606 b and to Ensure the Efficient Scheduling of JWST</cite>, <a href="https://doi.org/10.3847/1538-3881/ac8dee">The Astronomical Journal 164, 178</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Labels shortened and times clipped to the chart.</p>
+  <p>The 2027 prediction is from the <a href="https://exoplanetarchive.ipac.caltech.edu/cgi-bin/TransitSearch/nph-transits-api?sname=HD80606b&amp;begin=2461400&amp;end=2461800&amp;format=json">NASA Exoplanet Archive</a>, operated by the California Institute of Technology under contract with NASA through the Exoplanet Exploration Program. It was read on 24 December 2026 and uses the Pearson et al. solution. <a href="https://exoplanetarchive.ipac.caltech.edu/docs/transit/transit_tips_troubleshoot.html">Time systems differ</a>, so recheck it before observing. <a href="https://archive.aavso.org/aavso-alert-notice-755/">AAVSO Alert 755</a> describes the target.</p>
+  <p>Sky positions by <a href="https://github.com/cosinekitty/astronomy">Astronomy Engine</a>. Land outlines from Natural Earth. <a href="https://github.com/opsbreak-rakez-syed/night-relay">Source and licenses</a>. No endorsement is implied.</p>
+</footer>
+</div>
+</main>
+<script src="./astro.js"></script>
+<script src="./plan.js"></script>
+<script src="./topo.js"></script>
+<script type="module" src="./watch.js"></script>
+<script type="module" src="./watch-guide.js"></script>
+</body>
 </html>

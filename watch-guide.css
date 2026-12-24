@@ -1,0 +1,14 @@
+#guide{--green:var(--gap);--a:#ff9c75;grid-column:1/-1;display:block;background:#1d222c;border-radius:0;border:1px solid #58606c;padding:18px 22px;color:#eef1f0}
+#guide input{height:auto;width:auto;border-width:1px}
+#guide button{cursor:pointer;color:inherit;border:1px solid #8492a2;background:transparent;font-weight:600;font-family:inherit}
+#guide button.primary{background:var(--gap);color:var(--ink);border-color:var(--gap)}
+#guide button:hover{outline:1px solid currentColor}
+#guide #guide-samples button{color:#ccd9ff}
+#guide-dialog{width:min(480px,94vw);padding:20px;background:var(--ink);border:1px solid #7b8ca1;color:#edf3ff}
+#guide-dialog form,#guide-dialog label{display:grid;width:100%;white-space:normal;grid-template-columns:minmax(0,1fr)}
+#guide-dialog label{color:#dee7ff}
+#guide-dialog::backdrop{background:#080f20ba}
+#guide input{color:#fff;max-width:100%}
+#guide .guide-line{min-width:0}
+@media(max-width:510px){#guide{padding:14px}#guide button{min-height:42px}.top{gap:6px}.top button{white-space:nowrap;padding-inline:5px;font-size:12px}.brand{font-size:15px;white-space:nowrap}}
+@media(max-width:365px){.top{padding:0 5px;gap:4px}.top button{font-size:11px;padding-inline:4px}.brand{font-size:14px}}

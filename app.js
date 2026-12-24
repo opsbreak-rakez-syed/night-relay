@@ -316,7 +316,7 @@ function reset(){
 async function init(){
   directory={snapshot:initial,invite:replayUrl(future?'seoul':'quebec')}
   if(future){
-    $('switch').href='./'
+    $('switch').href='./classic.html'
     $('switch').textContent='2021 replay →'
     $('historical').hidden=true
     $('forecast').hidden=false

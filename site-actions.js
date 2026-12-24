@@ -1,3 +1,4 @@
+import {registerVacancies} from './vacancy-actions.mjs'
 // Actions only receive replay state and pure calculations. No credentials, URLs or peer access.
 let replay;
 export function attachReplay(api) {
@@ -93,6 +94,7 @@ function record(action, kind) {
 }
 
 export function registerActions(registry) {
+  registerVacancies(registry,{effect:'read'}, data=>replay?.onResult?.('vacancy', data));
   registry.register({
     name: 'read_relay', effect: 'read',
     description: 'Read the current plan, UTC windows and next step. Optionally simulate losing one club or changing the overlap floor. No changes or club contact.',

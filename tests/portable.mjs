@@ -95,7 +95,7 @@ try {
     await p.click('#allow')
     await p.waitForFunction(()=>document.querySelector('#consent').onclose===null && !document.querySelector('main').inert)
   }
-  await p.goto(origin)
+  await p.goto(origin+'/classic.html')
   await p.click('[aria-label="Withdraw Halifax"]')
   assert.match(await text('#head'),/220 minutes missing/)
   console.log('Halifax withdrawn:',await text('#problem'))

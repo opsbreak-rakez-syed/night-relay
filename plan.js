@@ -149,7 +149,7 @@ function validate(o){
 }
 return {date,clock,span,sky,solve,validate,propose,windows,duration,samples,eventKey}
 }
-const future=typeof location!=='undefined' && /\/(?:index\.html|club\.html)?$/.test(location.pathname) &&
+const future=typeof location!=='undefined' && /\/(?:index\.html|classic\.html|club\.html)?$/.test(location.pathname) &&
   new URLSearchParams(location.search).get('event')==='2027'
 const {date,clock,span,sky,solve,validate,propose,windows,duration,samples,eventKey}=createPlan(future)
 if(typeof module!=='undefined')module.exports={solve,propose,sky,validate,windows,span,createPlan}

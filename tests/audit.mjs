@@ -17,7 +17,7 @@ try{
  p.on('request',r=>requests.push(r.url()))
  const capture=async n=>{if(process.env.SHOTS)await p.screenshot({path:process.env.SHOTS+'/'+n+'.png'})}
  for(const [urlPart,id] of [['','01-coverage'],['campaign.html','07-history'],['pilot.html','09-pilot'],['audit.html','08-private']]){
-   await p.goto(url+urlPart);await p.evaluate(()=>document.fonts.ready)
+   await p.goto(url+(urlPart||'classic.html'));await p.evaluate(()=>document.fonts.ready)
    if(!urlPart)await p.waitForSelector('#action:has-text("Halifax")')
    if(urlPart==='audit.html')await p.selectOption('#omit','Halifax')
    await capture(id)

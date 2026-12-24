@@ -59,7 +59,7 @@ class GuideEngine extends Engine {
     const compiled = await super._compile(...args);
     const { llm } = compiled;
     if (!this.endpoint) {
-      llm.chat = localChat;
+      llm.chat = this.publicChat || localChat;
       llm.baseUrl = this.userRouter.baseUrl = 'browser://night-relay';
     } else if (!this.byokKey) {
       llm.publisherFunded = this.userRouter.publisherFunded = true; // Keyless loopback.
@@ -78,8 +78,10 @@ class GuideEngine extends Engine {
 
 export async function initGuide(api) {
   const root = document.getElementById('guide');
+  const watch = !!api.publicChat;
+  const receipts = [];
   let calculation;
-  attachReplay({ ...api, onResult: (kind, data) => { calculation = {kind, data}; }, getMinute: api.getMinute ?? (() => Number(document.getElementById('minute').value)) });
+  attachReplay({ ...api, onResult: (kind, data) => { calculation = {kind, data}; receipts.push(data); }, getMinute: api.getMinute ?? (() => Number(document.getElementById('minute').value)) });
   root.setAttribute('aria-labelledby', 'guide-heading');
   root.innerHTML = '<div class="guide-line"><h2 id="guide-heading">Ask the guide</h2>' +
     '<small id="guide-mode"></small><button id="guide-settings" aria-controls="guide-dialog">Model settings</button></div>' +
@@ -100,6 +102,17 @@ export async function initGuide(api) {
     '<button class="primary" data-agent-check="key-save">Save settings</button></div></form></dialog>';
 
   const find = selector => root.querySelector(selector);
+  if (watch) {
+    find('#guide-heading').textContent='Ask about the gap';
+    find('#guide-samples').replaceChildren(...api.questions.map(label=>{
+      const b=document.createElement('button'); b.textContent=label;return b;
+    }));
+    const field=find('#guide-form input');
+    field.placeholder='Ask about the published runs or a site…';
+    field.setAttribute('aria-label',field.placeholder);
+    find('#guide-dialog p').textContent='Local rules use the published observing runs and example sites. For other questions, use a trusted streaming Chat Completions endpoint with tools.';
+    find('#guide-dialog p:nth-of-type(2)').textContent='Your question, public calculations and key go to the provider you choose. Keep private locations out of chat. Charges may apply. The key stays in this tab until you switch modes or reload. Only loopback servers can omit the key.';
+  }
   const log = find('#guide-log'), mode = find('#guide-mode'), status = find('[role=status]');
   const form = find('#guide-form'), input = find('#guide-form input'), clear = find('#guide-status button');
   const dialog = find('dialog'), secret = find('input[type=password]'), error = find('[role=alert]');
@@ -114,6 +127,7 @@ export async function initGuide(api) {
   function connect(endpoint, key = '', modelOverride = '') {
     reset();
     engine = new GuideEngine({ originUrl: new URL('./', import.meta.url).href, byokKey: key, modelOverride });
+    engine.publicChat = api.publicChat;
     engine.endpoint = endpoint;
     engine.onConsent = async () => {
       declined = true;
@@ -169,6 +183,7 @@ export async function initGuide(api) {
       return;
     }
     calculation = null;
+    receipts.length = 0;
     busy = true;
     declined = false;
     input.value = '';
@@ -180,9 +195,14 @@ export async function initGuide(api) {
     try {
       let answer = await engine.run(prompt);
       const intent = /\b(sky|star|sun|dark|horizon|altitude|relay|gap|minutes?|coverage|fail|best\w*|lose|without|tokyo|ladakh|alaska|seoul|halifax|prague|boise|rain|storm|clouds|compare|overlaps?|fix|handoffs?)\b/i;
-      const fallback = engine.endpoint && !declined && !calculation && intent.test(prompt);
+      const fallback = engine.endpoint && !declined && (
+        (!calculation && (intent.test(prompt) || (watch && api.recognizes(prompt)))) ||
+        (watch && !api.verify(prompt,receipts))
+      );
       if (fallback) {
+        calculation = null;
         const local = new GuideEngine({originUrl: new URL('./', import.meta.url).href});
+        local.publicChat = api.publicChat;
         answer = await local.run(prompt);
       }
       if (declined) answer = plannerOnly;
@@ -194,7 +214,7 @@ export async function initGuide(api) {
           answer = best + data.explanation;
         }
         status.textContent = (fallback ? 'Local fallback · ' : '') +
-          (kind === 'sky' ? 'Sky reader · Checked sky' : 'Checked replay') + ' · Read only';
+          (kind === 'vacancy' ? 'Checked against published runs' : kind === 'sky' ? 'Sky reader · Checked sky' : 'Checked replay') + ' · Read only';
       } else {
         status.textContent = engine.endpoint ? 'No calculation · Unverified' : '';
         if (engine.endpoint) answer = 'Unverified model response · ' + answer;
@@ -203,7 +223,7 @@ export async function initGuide(api) {
     } catch {
       status.textContent = 'Guide unavailable';
       append('p', engine.endpoint ? 'Check model settings and confirm your provider supports browser requests, streaming and tools.' :
-        'The guide couldn’t load this replay. Reload the page and try again.');
+        'The guide couldn’t load this page. Reload the page and try again.');
     } finally {
       engine.trace.events.length = 0;
       engine.trace.spans.clear();

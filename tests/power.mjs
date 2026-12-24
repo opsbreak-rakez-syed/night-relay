@@ -76,7 +76,7 @@ try {
     errors.push('Unexpected path ' + url)
     return route.abort()
   })
-  await page.goto(site)
+  await page.goto(site+'classic.html')
   await page.evaluate(async () => {
     const {ActionBridgeClient} = await import('./runtime/action-transport.js')
     const send = ActionBridgeClient.prototype.request
@@ -96,7 +96,7 @@ try {
       catch (e) { return {error:e.message, sent:window.sent} }
     }, loadW)
     assert.equal(await page.locator('iframe[title="Site action bridge"]').count(), 0)
-    assert.equal(page.url(), site)
+    assert.equal(page.url(), site+'classic.html')
     assert.equal(page.context().pages().length, 1)
     return result
   }

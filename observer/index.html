@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Early shift · Newfoundland observer kit</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+:root{font:16px/1.5 system-ui,sans-serif;background:#f3f0e8;color:#142d33;--line:#c2c9c3;--green:#006753;--red:#a23b1a}
+body{margin:auto;width:min(1020px,91vw)}
+header,footer,.bar, .pair{display:flex;align-items:center;justify-content:space-between;gap:1em;flex-wrap:wrap}
+header{padding:20px 0;border-bottom:1px solid var(--line)}
+footer{padding:18px 0;color:#536567;font-size:.86rem}
+small,label,.mono{letter-spacing:.06em;text-transform:uppercase;font:600 .79rem/1.5 ui-monospace,Consolas,monospace}
+header b{font-size:1.2rem;letter-spacing:-.03em}
+i{display:inline-block;width:.91em;height:.91em;background:#006753;border-radius:50%;box-shadow:inset .22em -.13em #f3f0e8,0 0 0 1.3px #006753;margin-right:.5em}
+h1,h2,p{margin:0}
+h1{font:500 clamp(36px,5vw,66px)/1.04 Georgia,serif;letter-spacing:-.05em;max-width:16em;margin:.16em 0 .28em;text-wrap:balance}
+h2{font-size:1.42rem;letter-spacing:-.035em;line-height:1.28;margin:.35em 0}
+.intro{padding:clamp(22px,4vh,48px) 0}
+p{max-width:64ch;color:#405558}
+main{display:grid;gap:20px;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr)}
+article{padding:clamp(20px,2.35vw,34px);border:1px solid var(--line);border-radius:14px;background:#fffefa}
+button,input{font:inherit;padding:12px 15px;border-radius:8px;color:inherit;max-width:100%}
+button{background:var(--green);color:white;border:1px solid transparent;font-weight:650;cursor:pointer;transition:background .15s}
+button:hover{background:#10423f}
+button:disabled{opacity:.65;cursor:wait}
+input{border:1px solid #708482;background:#fff;font-variant-numeric:tabular-nums}
+.pair{margin:20px 0;gap:14px}
+label{min-width:0;flex:1}
+label input{display:block;margin-top:5px;width:100%;font:500 1.2rem ui-monospace,Consolas,monospace}
+#send{width:100%;margin-top:18px}
+.fine{font-size:.855rem;line-height:1.5}
+a{color:#005f54;text-underline-offset:3px}
+hr{border:none;border-top:1px solid var(--line);margin:18px 0}
+#result{position:relative;border-top:5px solid #617273}
+#result[data-fit=yes]{border-top-color:var(--green)}
+#result[data-fit=no]{border-top-color:var(--red)}
+#result[data-fit=yes] h2{color:var(--green)}
+#result[data-fit=no] h2{color:var(--red)}
+#chart{margin:22px 0;font-size:.88rem;font-variant-numeric:tabular-nums}
+.rail{position:relative;background:#e9e8e3;border-radius:4px;height:18px;margin:6px 0 13px}
+.rail div{position:absolute;height:100%;background:#176b68;border-radius:4px}
+.rail:nth-of-type(4) div{background:#3b577d}
+#adjust{margin-top:14px}
+summary{cursor:pointer}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:16em;overflow:auto}
+details{margin-top:16px;padding:12px 0;border-block:1px solid var(--line)}
+#source{overflow-wrap:anywhere}
+@media(max-width:720px){main{grid-template-columns:1fr}header,footer{gap:5px}label input{font-size:1rem;padding:10px}header small{font-size:.73rem}.intro{padding:21px 0}article{padding:18px}h2{font-size:1.25rem}}
+</style>
+</head><body>
+<header><b><i></i>Newfoundland · Observer kit</b><small>Club website example &nbsp; / &nbsp; 08 Dec 2021 UTC</small></header>
+<section class="intro"><small>Historical exercise &nbsp; · &nbsp; HD 80606 b</small>
+<h1>Can we take the early shift?</h1>
+<p>Halifax can take the late shift. Ask Night Relay when the sky allows a handoff, then compare the answer with our club’s hours here.</p></section>
+<main>
+<article><small>Our club &nbsp; / &nbsp; 48° N, 53° W</small>
+<h2>When can we observe?</h2>
+<div class="pair"><label>From · UTC<input id="start" value="01:21" maxlength="5" autocomplete="off" inputmode="text"></label>
+<label>Until · UTC<input id="end" value="02:28" maxlength="5" autocomplete="off" inputmode="text"></label></div>
+<p class="fine">These hours stay in this tab. Change them to test another shift against the same answer.</p>
+<hr>
+<p class="fine" id="scope">Allow a read of the published gap and sky estimates for two sample sites, Halifax and Newfoundland, at a 30° altitude limit.</p>
+<p id="source" class="fine"></p>
+<button id="send" aria-describedby="scope source">Ask Night Relay once ↗</button>
+</article>
+<article id="result"><small id="state">Waiting for permission</small>
+<div role="status" aria-atomic="true"><h2 id="title">No request sent</h2>
+<p id="body">Both clubs need to observe at the same time for 20 minutes in this exercise. Covering every minute alone may still leave a short handoff.</p></div>
+<div id="chart"></div><button hidden id="adjust"></button>
+</article></main>
+<details hidden id="record"><summary>Inspect the public requests and results</summary><pre></pre></details>
+<footer><span>Illustrative shifts only. No telescope is booked.</span><a id="home" href="https://opsbreak-rakez-syed.github.io/night-relay/">Open Night Relay ↗</a></footer>
+<script type="module" src="./station.mjs"></script></body></html>
