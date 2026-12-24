@@ -231,7 +231,9 @@ function opening() {
       aside.append(link('Answer as the observer', './observer/'), '.')
       body.push(aside)
     }
-    return [remaining ? duration(remaining) + ' uncovered.' : 'One handoff to repair.', body]
+    // Keep each number with its unit when the large headline wraps.
+    const timeLeft = duration(remaining).replace(/(\d) (?=h\b|min\b|s\b)/g, '$1\u00a0')
+    return [remaining ? timeLeft + ' uncovered.' : 'One handoff to repair.', body]
   }
   if (year === '2027') return ['Fourteen hours to fill.', [
     make('p', 'HD 80606 b is predicted to cross its star on 14 February 2027. Which part of 08:00–22:00 UTC could you watch?'),

@@ -46,6 +46,7 @@ async function run(engine,b){
  assert.match(await text('#answer'),/27 min 33 s/)
  await size(375,740)
  await click('#answer button:has-text("Keep")')
+ assert.equal(await p.locator('#head').textContent(),'27\u00a0min 33\u00a0s uncovered.')
  assert.match(await text('#answer'),/02:29/)
  await click('[data-place=Newfoundland]')
  await p.waitForSelector('#done:visible')
