@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; style-src 'self' 'unsafe-inline'; img-src data:">
+<link rel="icon" href="data:,"><link rel="stylesheet" href="./field.css">
+<title>The real campaign · Night Relay</title>
+<header><strong><svg width=36 height=36 viewBox="0 0 36 36" fill=none stroke=currentColor stroke-width=1.8><circle cx=18 cy=18 r=11 /><ellipse cx=18 cy=18 rx=18 ry=5 transform="rotate(-36 18 18)"/><circle fill=currentColor cx=29 cy=6 r=2 /></svg> Night Relay</strong><nav><a href="./">Replay</a><a aria-current="page" href="./campaign.html">Real campaign</a><a href="./audit.html">Check a schedule</a><a href="./pilot.html">Club trial</a></nav></header>
+<main><small>HD 80606 b &nbsp; / &nbsp; 7–8 Dec 2021 &nbsp; / &nbsp; Published observations</small>
+<h1>Where could one more<br>telescope <em>have helped?</em></h1>
+<p>The final paper lists 13 observing runs that intersect our 14-hour window. Their reported start and stop times leave one interval between them. Try covering it from a site of your choice.</p>
+<div class="columns">
+<section><div class="between"><h2>Reported spans</h2><select id="omit" aria-label="Exclude one published run"><option value="">All 13 runs</option></select></div>
+<div class="line"><span class="mono">UTC</span><div class="ruler"><span>22</span><span>00</span><span>02</span><span>04</span><span>06</span><span>08</span><span>10</span><span>12</span></div></div>
+<div id="rows"></div><div class="output" id="gap" role="status"></div>
+<p class="note">Blue marks each run’s reported boundaries. Stripes mark time outside all selected spans. The table cannot establish uninterrupted exposures, filter compatibility or scientific quality.</p>
+<details><summary>Inspect exact UTC times &amp; download the data</summary>
+<p>Original boundaries, including times beyond the chart. Starts from 19:00 onward fall on 7 December. All remaining times fall on 8 December.</p>
+<table><thead><tr><th>Run</th><th>Start</th><th>Stop</th></tr></thead><tbody id="table"></tbody></table>
+<p><a href="runs.csv" download>Download all 13 spans as CSV</a></p></details></section>
+<aside><small>Hypothetical reserve</small><h2 style="margin-top:10px">Could my site cover it?</h2>
+<p class="note">Test the sky for a planning exercise. Use approximate coordinates. Calculations stay in this tab.</p>
+<form id="site" autocomplete="off">
+<div class="inline"><button type="button" id="east">Newfoundland</button><button type="button" id="west">Halifax</button></div>
+<div class="pair"><label>Latitude °N<input id="lat" type="number" value="48" step="any" min="-90" max="90" required></label>
+<label>Longitude °E<input id="lon" type="number" value="-53" step="any" min="-180" max="180" required></label>
+<label>Min. altitude °<input type="number" id="alt" value="30" min="0" max="90" required></label>
+<label>Overlap (min)<input type="number" id="min" value="20" min="0" max="60" required></label></div>
+<p class="note">West is negative. Allow the overlap at both ends, then round outward to whole minutes.</p>
+<button class="primary">Test this site</button></form>
+<div class="output" id="test" role="status"></div>
+<p class="note">The Sun must be at least 18° below the horizon. We check both ends of each minute. Weather, equipment and actual availability are unknown.</p>
+<a href="./audit.html">Check your own schedule →</a></aside></div>
+<p class="note" id="source">Adapted from <a href="https://discovery.ucl.ac.uk/id/eprint/10167610/1/Pearson_2022_AJ_164_178.pdf#page=4">Table 2, Kyle A. Pearson et al. (2022)</a>, <cite>Utilizing a Global Network of Telescopes to Update the Ephemeris for the Highly Eccentric Planet HD 80606 b and to Ensure the Efficient Scheduling of JWST</cite>, <a href="https://doi.org/10.3847/1538-3881/ac8dee">The Astronomical Journal 164, 178</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Run labels shortened. Times clipped to 22:00–12:00 UTC for the chart. The fictional <a href="./">club replay</a> uses a different schedule.</p>
+</main><script src="astro.js"></script><script src="plan.js"></script><script type="module" src="history.mjs"></script></html>

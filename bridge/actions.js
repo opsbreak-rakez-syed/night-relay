@@ -1,3 +1,4 @@
+import {runs,analyze,source} from '../campaign.mjs'
 // Cross-origin callers see a new public rehearsal only. Never read the
 // coordinator tab, saved values, peer links, chat or credentials here.
 export function registerActions(actions){
@@ -21,4 +22,8 @@ export function registerActions(actions){
  actions.register({...common,name:'test_replacement',description:'Replace Halifax with a proposed public V-band slot. Times are whole minutes from 22:00 UTC, 7 Dec 2021. Use public coordinates only.',
    inputSchema:{...schema({...rules,...fields}),required:Object.keys(fields)},
    execute:q=>assess({overlap:q.overlap,omit:'Halifax'},{name:'Visiting club',event:'HD80606b-20211207',version:1,withdrawn:false,filter:'V',lat:q.latitude,lon:q.longitude,start:q.startMinute,end:q.endMinute,minAlt:q.minAltitude,overlap:q.clubOverlap})});
+ actions.register({...common,name:'read_campaign',description:'Measure gaps between published HD 80606 b run boundaries. Optionally exclude one run. No access to private schedules.',
+   inputSchema:schema({omit:{type:'string',enum:runs.map(r=>r.id)}}),
+   execute:({omit})=>({...analyze(omit),omitted:omit||null,source,runIds:runs.map(r=>r.id),startUTC:'2021-12-07T22:00:00Z',endUTC:'2021-12-08T12:00:00Z',
+     scope:'Table 2 span union only. No continuity or data quality inference.'})});
 }

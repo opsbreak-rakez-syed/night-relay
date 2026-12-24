@@ -42,9 +42,9 @@ function windows(o){
 const minimum=(r,n,limit)=>Math.max(r.o.overlap,n.o.overlap,limit)
 // Intersect the actual clipped intervals. A gap never counts as a zero-minute transfer.
 const overlap=(r,n)=>Math.max(0,Math.min(r.end,n.end)-Math.max(n.start,r.start))
-function solve(offers,limit=20){
+function solve(offers,limit=20,select=windows,length=duration,allowTies=false){
   if(!Array.isArray(offers)||!Number.isSafeInteger(limit)||limit<0)throw RangeError('Invalid planning inputs')
-  const runs=[...new Set(offers)].flatMap(windows).sort((a,b)=>a.start-b.start||b.end-a.end)
+  const runs=[...new Set(offers)].flatMap(select).sort((a,b)=>a.start-b.start||b.end-a.end)
   const gaps=[]
   let end=0
   const lengths=new Map()
@@ -53,22 +53,24 @@ function solve(offers,limit=20){
     end=Math.max(end,r.end)
     lengths.set(r.o,(lengths.get(r.o)||0)+r.end-r.start)
   }
-  if(end<duration)gaps.push([end,duration])
+  if(end<length)gaps.push([end,length])
   const best=[...lengths].sort((a,b)=>b[1]-a[1])[0]||[null,0]
-  const covered=duration-gaps.reduce((sum,[a,b])=>sum+b-a,0)
-  // Every leg must extend the frontier. Breadth-first search minimizes leg count.
+  const covered=length-gaps.reduce((sum,[a,b])=>sum+b-a,0)
+  // Replay legs must extend the frontier. The private checker also allows
+  // a simultaneous transfer when observations can serve both comparisons.
+  // Breadth-first search minimizes leg count.
   const queue=runs.filter(r=>r.start===0)
   const prior=new Map(queue.map(r=>[r,null]))
   let chain=null,short=null,deficit=Infinity
   for(const r of queue){
-    if(r.end===duration){
+    if(r.end===length){
       chain=[]
       for(let leg=r;leg;leg=prior.get(leg))chain.push(leg)
       chain.reverse()
       break
     }
     for(const n of runs){
-      if(n.end<=r.end||prior.has(n)||r.o===n.o)continue
+      if(n.end<r.end||(!allowTies&&n.end===r.end)||prior.has(n)||r.o===n.o)continue
       const need=minimum(r,n,limit),shared=overlap(r,n)
       const missing=Math.max(0,n.start-r.end)+need-shared
       if(missing<=0){prior.set(n,r);queue.push(n)}

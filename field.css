@@ -1,0 +1,60 @@
+@font-face{font-family:DM;src:url(./face.woff2);font-weight:100 1000}
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#0a111e;--ink:#eef4ff;--mute:#aec0d8;--mint:#80f2cc;--peach:#ffb278;--rule:#2a3b54;--blue:#87c7fb}
+body{margin:0;background:radial-gradient(ellipse at 72% 10%,#14233a,transparent 48%),var(--bg);font:16px/1.48 DM,sans-serif;color:var(--ink)}
+main,header{width:min(1120px,92%);margin:auto}
+header,header strong,nav,.inline,.between{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+header,.between{justify-content:space-between}
+header{padding:19px 0;border-bottom:1px solid var(--rule)}
+header strong{font-size:21px;letter-spacing:-.7px}
+svg{color:var(--mint)}
+nav{gap:20px}
+a{color:var(--mint);text-underline-offset:4px}
+nav a{font-weight:600;font-size:14px;text-decoration:none}
+nav a:hover,nav a[aria-current]{color:white;text-decoration:underline}
+main{padding:36px 0 70px}
+small,.mono,.ruler,.numbers{font:13px/1.45 Consolas,monospace;color:var(--mute)}
+small{display:block;letter-spacing:.08em;text-transform:uppercase}
+h1,h2,h3,p{margin:0 0 12px}
+h1{font-size:clamp(36px,4.3vw,62px);line-height:1.04;letter-spacing:-.055em;margin:14px 0}
+h2{font-size:23px;letter-spacing:-.035em;line-height:1.2}
+h3{font-size:17px}
+p{max-width:76ch;color:#c9d9ef}
+em{font-style:normal;color:var(--peach)}
+section,aside{padding:22px;border-radius:16px;border:1px solid var(--rule);background:#101b2c;min-width:0}
+.columns{display:grid;grid-template-columns:1.6fr 1fr;align-items:start;gap:18px;margin:24px 0}
+.pair,.triple{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr));margin:10px 0}
+.triple{grid-template-columns:repeat(3,minmax(0,1fr))}
+input,textarea,select,button{font:inherit;background:var(--bg);color:var(--ink);border:1px solid #445975;padding:9px 11px;border-radius:8px;max-width:100%}
+button,select{cursor:pointer;font-size:14px;font-weight:620}
+label{font-size:14px;display:block;min-width:0}
+label input,label select,textarea{display:block;margin-top:5px;width:100%}
+button:hover,select:hover{border-color:var(--mint)}
+.primary{background:var(--mint);color:#071920;border:1px solid var(--mint);font-weight:720}
+:focus-visible{outline:3px solid var(--peach);outline-offset:3px}
+.note,details{color:var(--mute);font-size:14px}
+summary{cursor:pointer;color:var(--mint);padding:10px 0}
+hr{border:0;border-top:1px solid var(--rule);margin:18px 0}
+.line{display:grid;grid-template-columns:minmax(105px,27%) 1fr;align-items:center;gap:8px;margin:6px 0;font-size:13px}
+.name{overflow-wrap:anywhere}
+.rail{position:relative;height:16px;background:repeating-linear-gradient(90deg,#354962 0 1px,transparent 1px 14.2857%),#16253b}
+.rail i{position:absolute;background:var(--blue);top:3px;bottom:3px;border-radius:2px}
+.rail .void{background:repeating-linear-gradient(135deg,#ffb27836 0 3px,#ffb27810 3px 6px);top:0;bottom:0;border-radius:0}
+.rail .ok{background:var(--mint)}
+.removed{opacity:.5;text-decoration:line-through}
+.ruler{display:flex;justify-content:space-between;font-size:12px}
+.output{padding:14px 16px;border:1px solid var(--rule);border-radius:10px;margin:16px 0;background:#0a1525;font-size:15px;white-space:pre-line;overflow-wrap:anywhere}
+.output b{font-size:20px;color:var(--mint);display:block}
+.warn,.warn b,[role=alert]{color:var(--peach)}
+.oktext{color:var(--mint)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+td,th{text-align:left;border-bottom:1px solid var(--rule);padding:8px 5px;overflow-wrap:anywhere}
+#sheet{font:14px/1.65 Consolas,monospace;white-space:pre;resize:vertical}
+#private{grid-template-columns:1fr 1fr}
+#private>section{padding:20px}
+#private .line{margin:10px 0}
+#private .rail{background:#21324a}
+#private .mono{overflow-wrap:anywhere}
+#source{padding-top:18px;border-top:1px solid var(--rule)}
+@media(max-width:890px){.columns,#private{grid-template-columns:1fr}nav{gap:14px}main{padding:24px 0}.line{font-size:12px}}
+@media(max-width:565px){.triple{grid-template-columns:1fr 1fr}.pair.dates{grid-template-columns:1fr}header{gap:15px}nav{gap:8px 14px}nav a{font-size:13px}section,aside,#private>section{padding:15px}.line{grid-template-columns:88px 1fr}.ruler{font-size:10px}.columns{margin-top:16px}td,th{padding:6px 2px;font-size:12px}table{table-layout:fixed}input,select,textarea{min-width:0}}

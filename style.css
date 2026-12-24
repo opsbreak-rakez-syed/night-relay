@@ -134,4 +134,8 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #96fd
  #paper .solution{border:1pt solid #155e60;padding:0 12pt 5pt;margin:14pt auto}
  #paper .writing{height:25pt;border-bottom:1pt solid #9eb5ba}
 }
+.next{display:flex;justify-content:center;gap:10px 24px;flex-wrap:wrap;margin:20px auto;font-size:14px}
+@media(max-width:1120px){header span{display:none}.mobile{display:block}}
+@media(max-width:720px){header{height:auto;flex-wrap:wrap;gap:10px;padding:12px 0}nav{width:100%;justify-content:space-between}}
+@media(max-width:470px){nav{display:grid;grid-template-columns:1fr 1fr}nav a{text-align:center}.next{justify-content:start}}
 

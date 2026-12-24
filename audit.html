@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; style-src 'self' 'unsafe-inline'; img-src data:">
+<link rel="icon" href="data:,"><link rel="stylesheet" href="./field.css">
+<title>Schedule check · Night Relay</title>
+<header><strong><svg width=36 height=36 viewBox="0 0 36 36" fill=none stroke=currentColor stroke-width=1.8><circle cx=18 cy=18 r=11 /><ellipse cx=18 cy=18 rx=18 ry=5 transform="rotate(-36 18 18)"/><circle fill=currentColor cx=29 cy=6 r=2 /></svg> Night Relay</strong><nav><a href="./">Replay</a><a href="./campaign.html">Real campaign</a><a aria-current="page" href="./audit.html">Check a schedule</a><a href="./pilot.html">Club trial</a></nav></header>
+<main><small>Coordinator tools &nbsp; / &nbsp; Local calculation</small>
+<h1>Check the night <em>before you commit.</em></h1>
+<p>Paste the time slots your group has offered. Find a broken handoff, see which site could fix it and find out how much cover you lose if someone drops out.</p>
+<div class="columns" id="private"><section>
+<div class="between"><h2>Observing window</h2><button type="button" id="example">Restore example</button></div>
+<form autocomplete="off" id="entry">
+<div class="pair dates"><label>Start · UTC<input type="datetime-local" id="from" required></label><label>End · UTC<input type="datetime-local" id="to" required></label></div>
+<div class="pair"><label>Right ascension · J2000 °<input type="number" id="ra" step="any" min="0" max="359.99999999" required></label>
+<label>Declination · J2000 °<input type="number" id="dec" min="-90" max="90" step="any" required></label>
+<label>Filter · case-sensitive<input id="band" maxlength="10" required></label>
+<label>Min. handoff (min)<input id="limit" type="number" min="0" max="120" required></label></div>
+<p class="note">Use a fixed star and a window of up to 24 hours, including any baseline you need. Supply your own event time. All angles are in degrees.</p>
+<hr><div class="between"><h2>Site replies</h2><a class="note" href="sample.csv" download>Example CSV ↓</a></div>
+<label>Paste comma- or tab-separated rows below
+<textarea id="sheet" spellcheck="false" rows="6" maxlength="32768" wrap="off" required></textarea></label>
+<p class="note">Site alias, latitude °N, longitude °E, UTC start, UTC end, filter, minimum altitude °, shared minutes. West and south are negative. Use dates with each time, e.g. 2021-12-08 04:00.</p>
+<details><summary>Format and privacy</summary>
+<p>Use up to 20 sites with one slot per site. The example header is optional. Use simple aliases, no quoted cells or embedded commas. Times use whole minutes from 2000 to 2099. Slots are clipped to the window. Filter codes must match exactly. R and r are distinct. Use a distinct code for every different passband.</p>
+<p>This page processes the sheet locally. No model or server receives it. Reloading discards your work. The downloadable summary contains dates, aliases and eligible intervals. Keep it private.</p></details>
+<div class="inline"><button class="primary">Check schedule</button><button id="clean" type="button">Clear</button></div>
+<div role="alert" id="error"></div></form>
+</section>
+<aside><small id="mode"></small><h2 id="verdict">Waiting for a schedule</h2>
+<div id="report" hidden>
+<label>Test one withdrawal<select id="omit"></select></label>
+<div id="decision" role="status" class="output"></div>
+<h3>Eligible intervals · UTC</h3>
+<div id="times"></div><p class="note">Only minutes that meet the sky and filter rules count. Stripes show missing minutes.</p>
+<h3>What if another site drops out?</h3>
+<table><thead><tr><th>Site removed</th><th>Extra loss</th><th>Relay</th></tr></thead><tbody id="losses"></tbody></table>
+<div class="inline" style="margin-top:18px"><button id="save">Save private summary ↓</button></div></div>
+<p id="stale" class="note">Select Check schedule after editing.</p>
+<hr><details><summary>How the check works</summary>
+<p>Astronomy Engine checks the star and Sun at both ends of each minute, using sea level and a fixed J2000 direction with nominal distance. The Sun must be at least 18° below the horizon. The strictest minimum from both sites and the coordinator applies.</p>
+<p>End times must stay the same or advance. The same readings may support two comparisons. We use entire eligible intervals and do not try shortening them. A single site can cover the whole window. The checker tries up to 90 minutes of extra time on either end of one offer. A reserve suggestion assumes ideal visibility with the coordinator’s overlap rule. Confirm it with actual coordinates and a new offer.</p>
+<p>Check weather, timing, horizon, instrument compatibility and calibration separately. Partial coverage may still be useful. Offers and requests make no reservations.</p></details>
+</aside></div>
+<p class="note" id="source">The example uses fictional offers for HD 80606 b. Inspect the <a href="campaign.html">published campaign</a> or <a href="pilot.html">run the club exercise</a>.</p>
+</main>
+<script src="astro.js"></script><script src="plan.js"></script><script src="audit-core.js"></script><script type="module" src="audit.mjs"></script></html>
